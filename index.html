@@ -779,19 +779,27 @@ body.in-sec #sec{padding-top:2px}
 .langbtn b{font-size:12px}
 .langbtn svg{opacity:.9}
 @media (max-width:700px){.langbtn{padding:5px 9px;font-size:11.5px;margin-inline-start:6px}.langbtn b{font-size:11px}}
-.tbact{display:inline-flex;align-items:center;gap:6px;margin-inline-start:auto}
-.cartbtn{position:relative;display:inline-flex;align-items:center;gap:6px;margin-inline-start:8px;padding:6px 11px;border-radius:999px;
-  border:1px solid rgba(233,163,25,.4);background:rgba(233,163,25,.1);color:var(--saffron);font-family:inherit;
-  font-size:12px;font-weight:800;cursor:pointer;transition:background .15s,transform .12s,border-color .15s}
-.cartbtn:hover{background:rgba(233,163,25,.22);border-color:rgba(233,163,25,.55)}
-.cartbtn:active{transform:scale(.96)}
-.cartbtn .cartn{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;
-  border-radius:999px;background:var(--saffron);color:#0B2B22;font-size:11px;font-weight:900;line-height:1}
-.cartbtn.on{background:var(--saffron);border-color:var(--saffron);color:#0B2B22}
-.cartbtn.on .cartn{background:#0B2B22;color:var(--saffron)}
+.topbar .bl{min-width:0;flex:1 1 auto;overflow:hidden;white-space:nowrap}
+.cartbtn{position:relative;flex:none;margin-inline-start:auto;width:48px;height:48px;border-radius:50%;padding:0;border:0;
+  display:inline-flex;align-items:center;justify-content:center;background:var(--saffron,#E9A319);color:#0B2B22;
+  box-shadow:0 8px 22px -10px rgba(233,163,25,.9),0 0 0 2px rgba(233,163,25,.22);cursor:pointer;
+  transition:transform .12s,box-shadow .15s,background .15s}
+.cartbtn:hover{background:#F0B429;box-shadow:0 10px 26px -10px rgba(233,163,25,1),0 0 0 3px rgba(233,163,25,.3)}
+.cartbtn:active{transform:scale(.94)}
+.cartbtn svg{width:24px;height:24px;display:block}
+.cartbtn .cartn{position:absolute;top:-5px;inset-inline-end:-5px;min-width:16px;height:22px;padding:0 5px;border-radius:999px;
+  background:#0B2B22;color:var(--saffron,#E9A319);font-size:12px;font-weight:900;line-height:22px;text-align:center;
+  border:2px solid rgba(9,36,29,.95);font-family:inherit}
+.cartbtn.on{box-shadow:0 8px 24px -8px rgba(233,163,25,1),0 0 0 3px rgba(233,163,25,.34)}
 .cartbtn.pulse{animation:cartPulse .55s ease}
-@keyframes cartPulse{0%{transform:scale(1)}35%{transform:scale(1.18)}70%{transform:scale(.96)}100%{transform:scale(1)}}
-@media (max-width:700px){.cartbtn{padding:5px 9px;margin-inline-start:6px}}
+@keyframes cartPulse{0%{transform:scale(1)}35%{transform:scale(1.16)}70%{transform:scale(.97)}100%{transform:scale(1)}}
+@media (max-width:700px){
+  .topbar .wrap{flex-wrap:nowrap;gap:8px}
+  .topbar .bl{flex:1 1 auto;min-width:0;font-size:11.5px}
+  .cartbtn{width:46px;height:46px}
+  .cartbtn svg{width:23px;height:23px}
+}
+@media (max-width:380px){ .cartbtn{width:44px;height:44px} .cartbtn svg{width:21px;height:21px} }
 .pmodal-desc{margin:10px 0 0;font-size:14.5px;line-height:1.85;color:var(--body,#4A5A52);max-width:52ch}
 html[dir=ltr] .hero,html[dir=ltr] body .hero{background-position:center}
 @media (min-width:701px){
@@ -850,8 +858,8 @@ html[dir=ltr] .sheet-panel{left:auto;right:0}
 <div class="topbar">
   <div class="wrap">
     <div class="bl"><span class="dot"></span> توزيع مواد غذائية · توصيل كفر الشيخ وشحن لباقي محافظات مصر</div>
-    <div class="tbact"><button class="langbtn" id="langBtn" type="button" aria-label="Switch to English" title="English"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18"/></svg><b>EN</b></button>
-    <button class="cartbtn" id="cartBtn" type="button" aria-label="السلة" title="السلة"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l1.5 12.5a2 2 0 0 1-2 2.5H6.5a2 2 0 0 1-2-2.5L6 7z"/><path d="M9 7V5.5a3 3 0 0 1 6 0V7"/></svg><b id="cartN" class="cartn" hidden>0</b></button></div>
+    <button class="langbtn" id="langBtn" type="button" aria-label="Switch to English" title="English"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18"/></svg><b>EN</b></button>
+    
     <nav class="tnav" aria-label="التنقل الرئيسي">
       <a class="hbtn" href="#/" aria-label="الرئيسية" title="الرئيسية"><svg class="hic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 10.6 12 3.2l9 7.4"/><path d="M5.2 9.6V20.8h13.6V9.6"/><path d="M9.6 20.8v-6.1h4.8v6.1"/></svg><span>الرئيسية</span></a>
       <a href="#/products">المنتجات</a>
@@ -864,6 +872,7 @@ html[dir=ltr] .sheet-panel{left:auto;right:0}
       <a class="tcall" data-set="phone_mobile1" href="tel:+201097901594"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg><span>01097901594</span></a>
       <a class="tcall" data-set="phone_mobile2" href="tel:+201065008194"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg><span>01065008194</span></a>
     </div>
+    <button class="cartbtn" id="cartBtn" type="button" aria-label="السلة" title="السلة"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M3.2 3h1.9a1.4 1.4 0 0 1 1.37 1.1L6.8 6h13.5a1.2 1.2 0 0 1 1.16 1.5l-1.62 6.4A2.2 2.2 0 0 1 17.7 15.5H9.1a2.2 2.2 0 0 1-2.14-1.7L5.2 5.4 4.1 4.4H3.2a1 1 0 1 1 0-2z"/><circle fill="currentColor" cx="9.4" cy="19.4" r="2.1"/><circle fill="currentColor" cx="17.6" cy="19.4" r="2.1"/></svg><b id="cartN" class="cartn" hidden>0</b></button>
   </div>
 </div>
 
