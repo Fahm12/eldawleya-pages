@@ -779,6 +779,7 @@ body.in-sec #sec{padding-top:2px}
 .langbtn b{font-size:12px}
 .langbtn svg{opacity:.9}
 @media (max-width:700px){.langbtn{padding:5px 9px;font-size:11.5px;margin-inline-start:6px}.langbtn b{font-size:11px}}
+.tbact{display:inline-flex;align-items:center;gap:6px;margin-inline-start:auto}
 .cartbtn{position:relative;display:inline-flex;align-items:center;gap:6px;margin-inline-start:8px;padding:6px 11px;border-radius:999px;
   border:1px solid rgba(233,163,25,.4);background:rgba(233,163,25,.1);color:var(--saffron);font-family:inherit;
   font-size:12px;font-weight:800;cursor:pointer;transition:background .15s,transform .12s,border-color .15s}
@@ -849,8 +850,8 @@ html[dir=ltr] .sheet-panel{left:auto;right:0}
 <div class="topbar">
   <div class="wrap">
     <div class="bl"><span class="dot"></span> توزيع مواد غذائية · توصيل كفر الشيخ وشحن لباقي محافظات مصر</div>
-    <button class="langbtn" id="langBtn" type="button" aria-label="Switch to English" title="English"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18"/></svg><b>EN</b></button>
-    <button class="cartbtn" id="cartBtn" type="button" aria-label="السلة" title="السلة"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l1.5 12.5a2 2 0 0 1-2 2.5H6.5a2 2 0 0 1-2-2.5L6 7z"/><path d="M9 7V5.5a3 3 0 0 1 6 0V7"/></svg><b id="cartN" class="cartn" hidden>0</b></button>
+    <div class="tbact"><button class="langbtn" id="langBtn" type="button" aria-label="Switch to English" title="English"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18"/></svg><b>EN</b></button>
+    <button class="cartbtn" id="cartBtn" type="button" aria-label="السلة" title="السلة"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l1.5 12.5a2 2 0 0 1-2 2.5H6.5a2 2 0 0 1-2-2.5L6 7z"/><path d="M9 7V5.5a3 3 0 0 1 6 0V7"/></svg><b id="cartN" class="cartn" hidden>0</b></button></div>
     <nav class="tnav" aria-label="التنقل الرئيسي">
       <a class="hbtn" href="#/" aria-label="الرئيسية" title="الرئيسية"><svg class="hic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 10.6 12 3.2l9 7.4"/><path d="M5.2 9.6V20.8h13.6V9.6"/><path d="M9.6 20.8v-6.1h4.8v6.1"/></svg><span>الرئيسية</span></a>
       <a href="#/products">المنتجات</a>
