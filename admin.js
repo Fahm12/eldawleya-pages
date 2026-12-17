@@ -412,6 +412,11 @@
       card.querySelectorAll('[data-st]').forEach(function (btn) {
         btn.addEventListener('click', function () {
           var st = btn.getAttribute('data-st');
+          if (st === 'cancelled') {
+            var oc = S.orders.filter(function (x) { return x.id === id; })[0];
+            var label = (oc && oc.order_no) ? oc.order_no : '';
+            if (!confirm('تلغي الطلب ' + label + '؟')) return;
+          }
           busy(true);
           api('/rest/v1/orders?id=eq.' + id, {
             method: 'PATCH', body: JSON.stringify({ status: st, updated_at: new Date().toISOString() }),
