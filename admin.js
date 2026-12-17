@@ -663,6 +663,11 @@
       '<div class="dw-acts"><label class="dw-b" style="display:inline-block">تغيير صورة الهيرو<input id="dwHeroFile" type="file" accept="image/*" style="display:none"></label></div>' +
       '<p class="dw-hint">أفضل مقاس 2400×1200 (عرضي). الصورة بتتصغّر تلقائي قبل الرفع.</p>' +
       '<button class="dw-btn" id="dwSaveSettings">حفظ الإعدادات</button>' +
+      '<div class="dw-sec-title">اختبار إشعارات الطلبات</div>' +
+      '<p class="dw-hint">بيبعت إيميل تجريبي للعنوان المسجّل تحت، ويوريك رد Resend نفسه بدل ما يفضل «في الطابور».</p>' +
+      '<p class="dw-hint">من: <b id="dwNotifyFrom">—</b> · إلى: <b id="dwNotifyTo">—</b></p>' +
+      '<button class="dw-btn" id="dwTestNotify" type="button" style="background:#17614A">ابعت إيميل تجريبي</button>' +
+      '<pre id="dwTestOut" style="white-space:pre-wrap;font-size:11.5px;line-height:1.7;color:#12211C;background:#EFEADB;border-radius:10px;padding:10px;margin-top:10px;display:none"></pre>' +
       '<div class="dw-sec-title">كلمة سر اللوحة</div>' +
       '<p class="dw-hint">لو نسيتها، اكتب واحدة جديدة هنا مرتين واحفظها في مكان أمين.</p>' +
       '<label for="pwNew">كلمة السر الجديدة</label><input id="pwNew" type="password" autocomplete="new-password" minlength="8">' +
@@ -687,6 +692,36 @@
         rows.forEach(function (r) { S.settings[r.key] = r.value; });
         busy(false); toast('الإعدادات اتحفظت');
       }).catch(function (e) { busy(false); toast('ماحصلش الحفظ: ' + e.message, true); });
+    });
+    var fromEl = document.getElementById('dwNotifyFrom'), toEl = document.getElementById('dwNotifyTo');
+    if (fromEl) fromEl.textContent = S.settings.from_address || 'onboarding@resend.dev';
+    if (toEl) toEl.textContent = S.settings.orders_email || '—';
+    var tn = document.getElementById('dwTestNotify');
+    if (tn) tn.addEventListener('click', function () {
+      var outp = document.getElementById('dwTestOut');
+      tn.disabled = true;
+      if (outp) { outp.style.display = 'block'; outp.textContent = 'بنبعت…'; }
+      api('/rest/v1/rpc/notify_test', { method: 'POST', body: '{}' })
+        .then(function (res) {
+          tn.disabled = false;
+          res = res || {};
+          var lines = [];
+          if (res.ok) lines.push('تم الإرسال ✓ (كود ' + res.status + ')');
+          else if (res.pending) lines.push('لسه مفيش رد من Resend — استنى لحظة وجرّب تاني');
+          else if (res.error === 'NO_KEY') lines.push('مفيش مفتاح Resend محفوظ');
+          else lines.push('Resend رفض الإرسال (كود ' + (res.status || '?') + ')');
+          if (res.from) lines.push('من: ' + res.from);
+          if (res.to) lines.push('إلى: ' + res.to);
+          if (res.body) lines.push('رد Resend: ' + res.body);
+          if (res.error && res.error !== 'NO_KEY') lines.push('خطأ: ' + res.error);
+          if (outp) outp.textContent = lines.join('\n');
+          toast(res.ok ? 'الإيميل اتبعت ✓' : 'الإرسال ماحصلش — شوف الرد تحت', !res.ok);
+          api('/rest/v1/rpc/notify_reconcile', { method: 'POST', body: '{}' }).catch(function () { });
+        }, function (e) {
+          tn.disabled = false;
+          if (outp) outp.textContent = 'ماحصلش: ' + ((e && e.message) || '');
+          toast('الاختبار ماحصلش', true);
+        });
     });
     var passBtn = document.getElementById('dwSavePass');
     if (passBtn) passBtn.addEventListener('click', function () {
