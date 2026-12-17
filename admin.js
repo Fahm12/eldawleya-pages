@@ -5,7 +5,7 @@
   var LS = 'dw_admin_sess_v1';
   var S = {
     sess: null, cats: [], groups: [], prods: [], settings: {},
-    q: '', cat: 'all', tab: 'items', shown: 0, page: 60,
+    q: '', cat: 'all', tab: 'dash', shown: 0, page: 60, stats: [], sBusy: false, oq: '', ost: 'all',
     edit: null, editingId: null, root: null, orders: [], oloaded: false, oErr: null, oMore: false, oBusy: false, ordView: null, oPoll: null
   };
 
@@ -123,6 +123,7 @@
         api('/rest/v1/groups?select=id,category_id,name,sort&order=sort.asc'),
         api('/rest/v1/products?select=id,code,name,price,icon,image_path,active,available,sort_order,placements(group_id)&order=code.asc&limit=3000'),
         api('/rest/v1/settings?select=key,value'),
+        loadStats(),
         loadOrders()
       ]);
     }).then(function (r) {
@@ -324,6 +325,43 @@
 #dwAdmin .dw-ov-tot{margin-top:10px;font-size:13px;font-weight:800;color:#3D4A45}
 #dwAdmin .dw-ov-tot b{color:#0B2B22;font-size:15px}
 #dwAdmin .dw-ov-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+#dwAdmin .dw-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+#dwAdmin .dw-kpi{background:#FFFDF7;border:1px solid rgba(14,59,46,.12);border-radius:14px;padding:11px 12px}
+#dwAdmin .dw-kpi small{display:block;font-size:11px;font-weight:800;color:#6B7A72;margin-bottom:3px}
+#dwAdmin .dw-kpi b{display:block;font-size:20px;font-weight:900;color:#0B2B22;line-height:1.2}
+#dwAdmin .dw-kpi span{display:block;font-size:11.5px;font-weight:800;color:#A2650A;margin-top:2px}
+#dwAdmin .dw-card{background:#FFFDF7;border:1px solid rgba(14,59,46,.12);border-radius:14px;padding:12px;margin-bottom:10px}
+#dwAdmin .dw-card-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+#dwAdmin .dw-card-h h3{margin:0;font-size:13.5px;font-weight:900;color:#0B2B22}
+#dwAdmin .dw-card-h small{font-size:11px;font-weight:800;color:#8A9A92}
+#dwAdmin .dw-card-h button{background:transparent;border:0;color:#17614A;font-family:inherit;font-size:12px;font-weight:900;cursor:pointer;padding:2px}
+#dwAdmin .dw-bars{display:flex;align-items:flex-end;gap:6px;height:96px;padding-top:6px}
+#dwAdmin .dw-bar{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+#dwAdmin .dw-bar i{display:block;width:100%;background:linear-gradient(180deg,#2E8B67,#17614A);border-radius:6px 6px 3px 3px;min-height:3px}
+#dwAdmin .dw-bar.on i{background:linear-gradient(180deg,#F0B429,#D99A0B)}
+#dwAdmin .dw-bar.zero i{background:#DDE6E0}
+#dwAdmin .dw-bar b{font-size:10.5px;font-weight:900;color:#0B2B22}
+#dwAdmin .dw-bar small{font-size:9.5px;font-weight:800;color:#8A9A92;white-space:nowrap}
+#dwAdmin .dw-status{list-style:none;margin:0;padding:0}
+#dwAdmin .dw-status li{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px dashed rgba(14,59,46,.12);font-size:12.5px;font-weight:800;color:#3D4A45}
+#dwAdmin .dw-status li:last-child{border-bottom:0}
+#dwAdmin .dw-status .dw-st-n{flex:1 1 auto}
+#dwAdmin .dw-status .dw-st-c{color:#0B2B22;font-weight:900}
+#dwAdmin .dw-status .dw-st-t{color:#A2650A;font-weight:900;min-width:82px;text-align:end}
+#dwAdmin .dw-recent{list-style:none;margin:0;padding:0}
+#dwAdmin .dw-recent li{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed rgba(14,59,46,.12);cursor:pointer}
+#dwAdmin .dw-recent li:last-child{border-bottom:0}
+#dwAdmin .dw-recent .dw-rn{font-size:12.5px;font-weight:900;color:#0B2B22}
+#dwAdmin .dw-recent .dw-rc{flex:1 1 auto;min-width:0;font-size:11.5px;font-weight:800;color:#6B7A72;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#dwAdmin .dw-recent .dw-rt{font-size:12px;font-weight:900;color:#A2650A;white-space:nowrap}
+#dwAdmin .dw-ofilters{margin-bottom:8px}
+#dwAdmin .dw-ofilters input{width:100%;height:42px;border-radius:12px;border:1px solid rgba(14,59,46,.18);background:#FFFDF7;
+  padding:0 12px;font-family:inherit;font-size:13.5px;font-weight:700;color:#12211C}
+#dwAdmin .dw-ofilters input:focus{outline:none;border-color:#17614A;box-shadow:0 0 0 3px rgba(23,97,74,.14)}
+#dwAdmin .dw-ochips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 2px}
+#dwAdmin .dw-ochip{border:1px solid rgba(14,59,46,.16);background:#FFFDF7;color:#3D4A45;border-radius:999px;
+  padding:6px 11px;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer}
+#dwAdmin .dw-ochip.on{background:#17614A;border-color:#17614A;color:#FFFDF7}
 `;
 
   /* ---------------- الطلبات ---------------- */
@@ -341,7 +379,11 @@
     S.oBusy = true;
     var lim = limit || O_PAGE;
     var offset = more ? (S.orders || []).length : 0;
-    return api('/rest/v1/orders?select=id,order_no,customer_name,customer_phone,shop_name,note,items_count,total,status,source,created_at,updated_at,order_items(code,name,unit_price,qty,line_total)&order=created_at.desc&limit=' + lim + (offset ? '&offset=' + offset : ''))
+    var q = (S.oq || '').trim().replace(/[*(),]/g, '');
+    var filt = '';
+    if (S.ost && S.ost !== 'all') filt += '&status=eq.' + encodeURIComponent(S.ost);
+    if (q) filt += '&or=' + encodeURIComponent('(order_no.ilike.*' + q + '*,customer_name.ilike.*' + q + '*,customer_phone.ilike.*' + q + '*)');
+    return api('/rest/v1/orders?select=id,order_no,customer_name,customer_phone,shop_name,note,items_count,total,status,source,created_at,updated_at,order_items(code,name,unit_price,qty,line_total)&order=created_at.desc&limit=' + lim + filt + (offset ? '&offset=' + offset : ''))
       .then(function (rows) {
         rows = rows || [];
         S.orders = more ? (S.orders || []).concat(rows) : rows;
@@ -354,9 +396,103 @@
         S.oErr = (e && e.message) ? String(e.message) : 'تعذر تحميل الطلبات';
       });
   }
+  function cairoKey(d) {
+    try {
+      return new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+    } catch (e) {
+      var p = function (n) { return (n < 10 ? '0' : '') + n; };
+      return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+    }
+  }
+  function loadStats() {
+    if (S.sBusy) return Promise.resolve();
+    S.sBusy = true;
+    return api('/rest/v1/orders?select=id,status,total,created_at&order=created_at.desc&limit=2000')
+      .then(function (rows) { S.stats = rows || []; S.sBusy = false; }, function () { S.sBusy = false; });
+  }
+  function statsCalc() {
+    var now = new Date(), today = cairoKey(now), month = today.slice(0, 7), i, d;
+    var days = [], dayMap = {};
+    for (i = 6; i >= 0; i--) { d = new Date(now.getTime() - i * 86400000); var row = { k: cairoKey(d), n: 0, t: 0 }; days.push(row); dayMap[row.k] = row; }
+    var out = { today: { n: 0, t: 0 }, week: { n: 0, t: 0 }, month: { n: 0, t: 0 }, all: { n: 0, t: 0 }, days: days, monthByStatus: {} };
+    (S.stats || []).forEach(function (o) {
+      var k = cairoKey(new Date(o.created_at));
+      var tot = parseFloat(o.total || 0) || 0;
+      var st = o.status || 'new';
+      out.all.n++; out.all.t += tot;
+      if (k === today) { out.today.n++; out.today.t += tot; }
+      if (k.slice(0, 7) === month) {
+        out.month.n++; out.month.t += tot;
+        out.monthByStatus[st] = out.monthByStatus[st] || { n: 0, t: 0 };
+        out.monthByStatus[st].n++; out.monthByStatus[st].t += tot;
+      }
+      if (dayMap[k]) { dayMap[k].n++; dayMap[k].t += tot; }
+    });
+    days.forEach(function (x) { out.week.n += x.n; out.week.t += x.t; });
+    return out;
+  }
+  function dashboardHTML() {
+    var st = statsCalc(), maxN = 1, today = cairoKey(new Date());
+    st.days.forEach(function (d) { if (d.n > maxN) maxN = d.n; });
+    var bars = st.days.map(function (d) {
+      var h = Math.round((d.n / maxN) * 76);
+      var lbl = d.k.slice(8, 10) + '/' + d.k.slice(5, 7);
+      return '<div class="dw-bar' + (d.k === today ? ' on' : '') + (d.n ? '' : ' zero') + '" title="' + esc(d.k) + ' — ' + d.n + ' طلب · ' + money(d.t) + ' ج.م">' +
+        '<b>' + (d.n || '') + '</b><i style="height:' + Math.max(3, h) + 'px"></i><small>' + lbl + '</small></div>';
+    }).join('');
+    var stRows = ['new', 'confirmed', 'delivered', 'cancelled'].map(function (k) {
+      var x = st.monthByStatus[k] || { n: 0, t: 0 };
+      return '<li><span class="dw-ord-st ' + k + '">' + (OST[k] || k) + '</span><span class="dw-st-n"></span>' +
+        '<span class="dw-st-c">' + x.n + '</span><span class="dw-st-t">' + money(x.t) + ' ج.م</span></li>';
+    }).join('');
+    var recent = (S.orders || []).slice(0, 5).map(function (o) {
+      return '<li data-oid="' + o.id + '"><span class="dw-rn">' + esc(o.order_no) + '</span>' +
+        '<span class="dw-rc">' + esc(o.customer_name) + '</span>' +
+        '<span class="dw-rt">' + money(o.total) + ' ج.م</span></li>';
+    }).join('');
+    return '<div id="dwDash">' +
+      '<div class="dw-kpis">' +
+      '<div class="dw-kpi"><small>النهارده</small><b>' + st.today.n + '</b><span>' + money(st.today.t) + ' ج.م</span></div>' +
+      '<div class="dw-kpi"><small>آخر 7 أيام</small><b>' + st.week.n + '</b><span>' + money(st.week.t) + ' ج.م</span></div>' +
+      '<div class="dw-kpi"><small>الشهر ده</small><b>' + st.month.n + '</b><span>' + money(st.month.t) + ' ج.م</span></div>' +
+      '</div>' +
+      '<div class="dw-card"><div class="dw-card-h"><h3>آخر 7 أيام</h3><small>عدد الطلبات في اليوم</small></div><div class="dw-bars">' + bars + '</div></div>' +
+      '<div class="dw-card"><div class="dw-card-h"><h3>حالة الطلبات</h3><small>الشهر ده</small></div><ul class="dw-status">' + stRows + '</ul></div>' +
+      '<div class="dw-card"><div class="dw-card-h"><h3>أحدث الطلبات</h3><button type="button" id="dwGoOrders">كل الطلبات</button></div>' +
+      '<ul class="dw-recent" id="dwRecent">' + (recent || '<li style="cursor:default;color:#8A9A92;font-size:12.5px;font-weight:800">مفيش طلبات لسه</li>') + '</ul></div>' +
+      '<div class="dw-card"><div class="dw-card-h"><h3>كل الطلبات المسجلة</h3></div>' +
+      '<ul class="dw-status"><li><span class="dw-st-n">الإجمالي من أول يوم</span><span class="dw-st-c">' + st.all.n + '</span><span class="dw-st-t">' + money(st.all.t) + ' ج.م</span></li></ul></div>' +
+      '</div>';
+  }
+  function bindDashboard() {
+    var g = document.getElementById('dwGoOrders');
+    if (g) g.addEventListener('click', function () { S.tab = 'orders'; render(); });
+    document.querySelectorAll('#dwRecent li[data-oid]').forEach(function (li) {
+      li.addEventListener('click', function () {
+        var id = Number(li.getAttribute('data-oid'));
+        S.tab = 'orders'; render();
+        setTimeout(function () { openOrd(id); }, 60);
+      });
+    });
+  }
+  function repaintDash() {
+    if (S.tab !== 'dash') return;
+    var el = document.getElementById('dwDash');
+    if (!el) { render(); return; }
+    var tmp = document.createElement('div');
+    tmp.innerHTML = dashboardHTML();
+    el.parentNode.replaceChild(tmp.firstChild, el);
+    bindDashboard();
+  }
+  function bindTabs() {
+    document.querySelectorAll('#dwAdmin [data-tab]').forEach(function (b) {
+      b.addEventListener('click', function () { S.tab = b.getAttribute('data-tab'); render(); });
+    });
+  }
   function tabsHTML() {
     var fresh = (S.orders || []).filter(function (o) { return o.status === 'new'; }).length;
     return '<div class="dw-tabs">' +
+      '<button class="dw-tab' + (S.tab === 'dash' ? ' on' : '') + '" data-tab="dash">لوحة</button>' +
       '<button class="dw-tab' + (S.tab === 'items' ? ' on' : '') + '" data-tab="items">الأصناف</button>' +
       '<button class="dw-tab' + (S.tab === 'orders' ? ' on' : '') + '" data-tab="orders">الطلبات' + (fresh ? ' <b>' + fresh + '</b>' : '') + '</button>' +
       '<button class="dw-tab' + (S.tab === 'settings' ? ' on' : '') + '" data-tab="settings">الإعدادات</button>' +
@@ -410,7 +546,13 @@
   }
   function ordersHTML() {
     var list = S.orders || [];
+    var chips = ['all', 'new', 'confirmed', 'delivered', 'cancelled'].map(function (k) {
+      var label = k === 'all' ? 'الكل' : (OST[k] || k);
+      return '<button class="dw-ochip' + ((S.ost || 'all') === k ? ' on' : '') + '" type="button" data-ost="' + k + '">' + label + '</button>';
+    }).join('');
     var head = tabsHTML() +
+      '<div class="dw-ofilters"><input id="dwOrdQ" type="text" placeholder="ابحث برقم الطلب أو الاسم أو الموبايل" value="' + esc(S.oq || '') + '">' +
+      '<div class="dw-ochips" id="dwOrdChips">' + chips + '</div></div>' +
       '<div class="dw-count"><span id="dwOrdCount">' + ordCountText() + '</span>' +
       ' <button class="dw-b" id="dwOrdRefresh" type="button">تحديث</button></div>';
     if (S.oErr) {
@@ -420,7 +562,7 @@
         '<button class="dw-btn" id="dwOrdRetry">جرّب تاني</button></div>';
     }
     if (!list.length) {
-      return head + '<div class="dw-login"><h2>مفيش طلبات لسه</h2><p>أول ما عميل يبعت طلب من الموقع، هيظهر هنا باسمه ورقمه والأصناف والإجمالي.</p></div>';
+      return head + '<div id="dwOrders">' + emptyOrdersHTML() + '</div>';
     }
     return head + '<div id="dwOrders">' + list.map(ordCardHTML).join('') + '</div>' +
       (S.oMore ? '<button class="dw-b pri" id="dwOrdMore" style="width:100%;height:44px;margin-top:6px" type="button">عرض طلبات أقدم</button>' : '');
@@ -515,6 +657,12 @@
       toast('الطلب بقى: ' + (OST[st] || st));
     }).catch(function (e) { busy(false); toast('ماحصلش: ' + e.message, true); });
   }
+  function emptyOrdersHTML() {
+    if ((S.oq || '').trim() || (S.ost && S.ost !== 'all')) {
+      return '<div class="dw-login"><h2>مفيش نتائج</h2><p>جرّب بحث تاني أو غيّر الفلتر.</p></div>';
+    }
+    return '<div class="dw-login"><h2>مفيش طلبات لسه</h2><p>أول ما عميل يبعت طلب من الموقع، هيظهر هنا باسمه ورقمه والأصناف والإجمالي.</p></div>';
+  }
   function repaintOrders() {
     if (S.tab !== 'orders' || !S.sess) return;
     var sc = document.getElementById('dwAdmin');
@@ -522,13 +670,18 @@
     var wrap = document.getElementById('dwOrders');
     var cnt = document.getElementById('dwOrdCount');
     if (!wrap || !cnt) { render(); return; }
-    wrap.innerHTML = (S.orders || []).map(ordCardHTML).join('');
+    wrap.innerHTML = (S.orders || []).length ? (S.orders || []).map(ordCardHTML).join('') : emptyOrdersHTML();
     cnt.textContent = ordCountText();
     bindOrdCards();
     if (sc) sc.scrollTop = top;
   }
   function quietRefresh() {
-    if (!S.sess || S.oBusy || document.hidden || !S.oloaded || S.tab !== 'orders') return;
+    if (!S.sess || document.hidden || !S.oloaded) return;
+    if (S.tab === 'dash') {
+      if (S.oBusy) return;
+      return Promise.all([loadStats(), loadOrders()]).then(function () { repaintDash(); refreshBadge(); });
+    }
+    if (S.oBusy || S.tab !== 'orders') return;
     var before = ordSig();
     var keep = Math.max(O_PAGE, (S.orders || []).length);
     loadOrders(false, keep).then(function () {
@@ -538,8 +691,24 @@
     });
   }
   function bindOrders() {
-    document.querySelectorAll('#dwAdmin [data-tab]').forEach(function (b) {
-      b.addEventListener('click', function () { S.tab = b.getAttribute('data-tab'); render(); });
+    bindTabs();
+    var qEl = document.getElementById('dwOrdQ');
+    if (qEl) {
+      var tmr = null;
+      qEl.addEventListener('input', function () {
+        S.oq = qEl.value;
+        clearTimeout(tmr);
+        tmr = setTimeout(function () {
+          loadOrders().then(function () { repaintOrders(); refreshBadge(); });
+        }, 350);
+      });
+    }
+    document.querySelectorAll('#dwOrdChips [data-ost]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        S.ost = b.getAttribute('data-ost');
+        busy(true);
+        loadOrders().then(function () { busy(false); render(); });
+      });
     });
     var rf = document.getElementById('dwOrdRefresh');
     if (rf) rf.addEventListener('click', function () {
@@ -630,6 +799,7 @@
       return;
     }
     if (S.tab === 'orders') { body.innerHTML = ordersHTML(); bindOrders(); }
+    else if (S.tab === 'dash') { body.innerHTML = tabsHTML() + dashboardHTML(); bindTabs(); bindDashboard(); }
     else if (S.tab === 'items') { body.innerHTML = itemsHTML(); bindItems(); }
     else { body.innerHTML = settingsHTML(); bindSettings(); }
   }

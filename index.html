@@ -359,6 +359,82 @@ body.has-cart .toast{bottom:98px}
   .sheet{align-items:center}
   .sheet-panel{border-radius:18px;max-height:80vh}
 }
+/* ================= checkout v3 ================= */
+.sheet{align-items:stretch}
+.sheet-panel.co{max-width:none;max-height:100dvh;height:100dvh;border-radius:0;background:#F6F3EA}
+@media(min-width:760px){
+  .sheet{align-items:center;padding:24px}
+  .sheet-panel.co{max-width:720px;height:auto;max-height:90vh;border-radius:22px}
+}
+.co-head{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#FFFDF7;
+  border-bottom:1px solid rgba(23,97,74,.12);position:sticky;top:0;z-index:3}
+.co-back{width:38px;height:38px;border-radius:12px;border:1px solid rgba(14,59,46,.14);background:#FFFDF7;
+  color:#0B2B22;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.co-ttl{flex:1 1 auto;min-width:0}
+.co-ttl h3{margin:0;font-size:16.5px;font-weight:900;color:#0B2B22}
+.co-ttl small{display:block;font-size:11.5px;font-weight:800;color:#7A8279}
+.co-body{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;padding:12px 14px 18px;display:flex;flex-direction:column;gap:12px}
+.co-card{background:#FFFDF7;border:1px solid rgba(14,59,46,.1);border-radius:16px;padding:12px 12px 6px;
+  box-shadow:0 10px 30px -26px rgba(14,59,46,.5)}
+.co-card-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.co-card-h h4{margin:0;font-size:13.5px;font-weight:900;color:#0B2B22}
+.co-link{background:transparent;border:0;color:#17614A;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer;padding:4px}
+.co-lines{list-style:none;margin:0;padding:0}
+.co-lines li{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;
+  padding:10px 0;border-bottom:1px dashed rgba(14,59,46,.14)}
+.co-lines li:last-child{border-bottom:0}
+.co-th{width:44px;height:44px;border-radius:11px;background:#EFEAE0;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.co-th img{width:100%;height:100%;object-fit:contain}
+.co-nm{min-width:0}
+.co-nm b{display:block;font-size:13.5px;font-weight:900;color:#12211C;line-height:1.35}
+.co-nm small{display:block;font-size:11px;font-weight:800;color:#8A9A92;margin-top:2px}
+.co-nm .co-unit{color:#A2650A;font-weight:900}
+.co-side{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.co-line-tot{font-size:13.5px;font-weight:900;color:#A2650A;white-space:nowrap}
+.co-qty{display:flex;align-items:center;gap:2px;background:#F1EEE5;border-radius:999px;padding:2px}
+.co-qty button{width:28px;height:28px;border-radius:50%;border:0;background:#FFFDF7;color:#17614A;
+  font-family:inherit;font-size:16px;font-weight:900;line-height:1;cursor:pointer;padding:0}
+.co-qty b{min-width:22px;text-align:center;font-size:13px;font-weight:900;color:#0B2B22}
+.co-rm{background:transparent;border:0;color:#9A5A4E;font-family:inherit;font-size:11px;font-weight:800;
+  cursor:pointer;text-decoration:underline;padding:0}
+.co-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-bottom:10px}
+.co-f{display:flex;flex-direction:column;gap:5px;min-width:0}
+.co-f.co-full{grid-column:1/-1}
+.co-f > span{font-size:12px;font-weight:900;color:#3D4A45}
+.co-f > span i{font-style:normal;font-weight:700;color:#8A9A92}
+.co-f input{height:46px;border-radius:12px;border:1px solid rgba(14,59,46,.18);background:#FFFDF7;padding:0 12px;
+  font-family:inherit;font-size:14.5px;font-weight:700;color:#12211C;min-width:0}
+.co-f input:focus{outline:none;border-color:#17614A;box-shadow:0 0 0 3px rgba(23,97,74,.14)}
+.co-f input.bad{border-color:#C0392B;box-shadow:0 0 0 3px rgba(192,57,43,.12)}
+.co-err{color:#C0392B;font-size:11.5px;font-weight:800}
+.co-tot{padding:12px 14px}
+.co-tot-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:13px;font-weight:800;color:#6B6250;padding:4px 0}
+.co-tot-row b{font-size:14px;color:#0B2B22}
+.co-tot-big{border-top:1px dashed rgba(14,59,46,.16);margin-top:4px;padding-top:10px}
+.co-tot-big b{font-size:22px;color:#A2650A;font-weight:900}
+.co-note{margin:8px 0 6px;font-size:11.5px;font-weight:700;color:#7A8279;line-height:1.7}
+.co-foot{flex:none;padding:10px 14px calc(12px + env(safe-area-inset-bottom));background:#FFFDF7;border-top:1px solid rgba(23,97,74,.12)}
+.co-send{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;font-size:16px;border-radius:14px}
+.co-send b{font-size:15px;font-weight:900;opacity:.95}
+.co-foot .ord-msg{margin:8px 0 0;font-size:12px;font-weight:800;text-align:center}
+.co-empty{text-align:center;padding:34px 18px;background:#FFFDF7;border-radius:16px;border:1px solid rgba(14,59,46,.1)}
+.co-empty h4{margin:12px 0 4px;font-size:17px;font-weight:900;color:#0B2B22}
+.co-empty p{margin:0 0 16px;font-size:13px;font-weight:700;color:#7A8279;line-height:1.8}
+.ord-done{position:absolute;inset:0;background:#F6F3EA;z-index:5;overflow-y:auto}
+.done-wrap{padding:26px 18px calc(22px + env(safe-area-inset-bottom));text-align:center;max-width:520px;margin:0 auto}
+.ord-done .ok-ic{width:64px;height:64px;border-radius:50%;background:#E7F0EA;color:#17614A;
+  display:flex;align-items:center;justify-content:center;margin:6px auto 12px}
+.ord-done h4{margin:0 0 4px;font-size:20px;font-weight:900;color:#0B2B22}
+.done-sub{margin:0 0 16px;font-size:13px;font-weight:700;color:#6B6250;line-height:1.8}
+.done-no{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#FFFDF7;
+  border:1px dashed rgba(14,59,46,.28);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.done-no span{font-size:12px;font-weight:800;color:#7A8279}
+.done-no b{font-size:16px;font-weight:900;color:#0B2B22;letter-spacing:.5px}
+.done-tot{font-size:15px;font-weight:900;color:#0B2B22;margin:10px 0 4px}
+.done-steps{list-style:none;margin:16px 0 18px;padding:0;display:flex;flex-direction:column;gap:10px;text-align:start}
+.done-steps li{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;font-weight:700;color:#3D4A45;line-height:1.7}
+.done-steps b{flex:none;width:22px;height:22px;border-radius:50%;background:#17614A;color:#FFFDF7;
+  display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:900}
 
 /* زرار «أضف للسلة» على كارت الصنف */
 .padd{white-space:nowrap;overflow:hidden;padding-inline:2px}
@@ -1071,39 +1147,75 @@ html[dir=ltr] .sheet-panel{left:auto;right:0}
 
 <div class="sheet" id="cartSheet" hidden>
   <div class="sheet-bg" data-close></div>
-  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="csTitle">
-    <div class="sheet-head">
-      <h3 id="csTitle">سلة الطلب</h3>
-      <button class="sheet-x" type="button" data-close aria-label="اقفل السلة">×</button>
+  <div class="sheet-panel co" role="dialog" aria-modal="true" aria-labelledby="csTitle">
+    <div class="co-head">
+      <button class="co-back" type="button" data-close aria-label="رجوع" title="رجوع">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
+      <div class="co-ttl"><h3 id="csTitle" data-en="Checkout">إتمام الطلب</h3><small id="coSub">0 قطعة</small></div>
+      <button class="sheet-x" type="button" data-close aria-label="اقفل" title="اقفل">×</button>
     </div>
-    <ul class="sheet-list" id="csList"></ul>
-    <div class="sheet-foot">
-      <div class="ord-form" id="ordForm">
-        <div class="ord-grid">
-          <label class="ord-f"><span data-en="Your name">الاسم</span>
-            <input id="ordName" type="text" autocomplete="name" maxlength="60" placeholder="اسم حضرتك" data-en-placeholder="Your name"></label>
-          <label class="ord-f"><span data-en="Mobile">الموبايل</span>
-            <input id="ordPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="01012345678" dir="ltr"></label>
-          <label class="ord-f ord-full"><span data-en="Shop name (optional)">اسم المحل (اختياري)</span>
+
+    <div class="co-body" id="coBody">
+      <section class="co-card" id="coSumCard">
+        <div class="co-card-h"><h4 data-en="Order summary">ملخص الطلب</h4>
+          <button class="co-link" id="coAddMore" type="button" data-en="+ Add items">+ أضف أصناف</button></div>
+        <ul class="co-lines" id="csList"></ul>
+      </section>
+
+      <section class="co-card" id="ordForm">
+        <div class="co-card-h"><h4 data-en="Delivery details">بيانات التوصيل</h4></div>
+        <div class="co-fields">
+          <label class="co-f" for="ordName"><span data-en="Your name">الاسم</span>
+            <input id="ordName" type="text" autocomplete="name" maxlength="60" placeholder="اسم حضرتك" data-en-placeholder="Your name">
+            <small class="co-err" id="errName" hidden data-en="Write your name (2 letters at least).">اكتب الاسم (حرفين على الأقل).</small></label>
+          <label class="co-f" for="ordPhone"><span data-en="Mobile">الموبايل</span>
+            <input id="ordPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="01012345678" dir="ltr">
+            <small class="co-err" id="errPhone" hidden data-en="That phone number does not look right — 11 digits, like 01012345678.">رقم الموبايل مش مظبوط — اكتب 11 رقم زي 01012345678.</small></label>
+          <label class="co-f co-full" for="ordShop"><span data-en="Shop name (optional)">اسم المحل <i>اختياري</i></span>
             <input id="ordShop" type="text" maxlength="80" placeholder="اسم المحل أو المطعم" data-en-placeholder="Shop or restaurant name"></label>
-          <label class="ord-f ord-full"><span data-en="Notes (optional)">ملاحظات (اختياري)</span>
+          <label class="co-f co-full" for="ordNote"><span data-en="Notes (optional)">ملاحظات <i>اختياري</i></span>
             <input id="ordNote" type="text" maxlength="200" placeholder="ميعاد التوصيل، ملاحظة على صنف…" data-en-placeholder="Delivery time, a note on an item…"></label>
         </div>
-        <div class="ord-sum" id="ordSum"></div>
-        <button class="btn btn-primary sheet-send" id="ordSend" type="button" data-en="Place the order">أكد الطلب</button>
-        <p class="ord-msg" id="ordMsg" role="status" aria-live="polite" data-noi18n></p>
-        <button class="sheet-clear" id="csClear" type="button" data-en="Clear the cart">امسح السلة</button>
+      </section>
+
+      <section class="co-card co-tot" id="coTotCard">
+        <div class="co-tot-row"><span data-en="Pieces">عدد القطع</span><b id="coCount">0</b></div>
+        <div class="co-tot-row co-tot-big"><span data-en="Total">الإجمالي</span><b id="coTotal">0 ج.م</b></div>
+        <div class="ord-sum" id="ordSum" hidden></div>
+        <p class="co-note" data-en="Delivery is agreed with you on the phone. No fees on the site.">التوصيل بيتحدد معاك على التليفون، ومفيش أي رسوم على الموقع.</p>
+      </section>
+
+      <div class="co-empty" id="coEmpty" hidden>
+        <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l1.5 12.5a2 2 0 0 1-2 2.5H6.5a2 2 0 0 1-2-2.5L6 7z"/><path d="M9 7V5.5a3 3 0 0 1 6 0V7"/></svg>
+        <h4 data-en="Your cart is empty">السلة فاضية</h4>
+        <p data-en="Pick the items you need and come back here. Everything is priced line by line.">اختار الأصناف اللي محتاجها وارجع هنا، كل حاجة محسوبة سطر سطر.</p>
+        <button class="btn btn-primary" id="coEmptyGo" type="button" data-en="Browse the products">اتفرج على الأصناف</button>
       </div>
-      <div class="ord-done" id="ordDone" hidden>
-        <div class="ok-ic">✓</div>
+    </div>
+
+    <div class="co-foot" id="coFoot">
+      <button class="btn btn-primary co-send" id="ordSend" type="button">
+        <span data-en="Place the order">تأكيد الطلب</span><b id="coSendTotal">0 ج.م</b>
+      </button>
+      <p class="ord-msg" id="ordMsg" role="status" aria-live="polite" data-noi18n></p>
+    </div>
+
+    <div class="ord-done" id="ordDone" hidden>
+      <div class="done-wrap">
+        <div class="ok-ic"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 6.5"/></svg></div>
         <h4 data-en="Order placed">الطلب اتسجل</h4>
-        <p class="ok-no" id="ordNo"></p>
+        <p class="done-sub" data-en="We have your order. We will call the number you gave us to confirm the items and the delivery time.">وصلنا الطلب. هنكلمك على الرقم اللي كتبته لتأكيد الأصناف وميعاد التوصيل.</p>
+        <div class="done-no"><span data-en="Order number">رقم الطلب</span><b id="ordNo"></b></div>
         <ul class="done-list" id="ordItems" hidden></ul>
-        <p id="ordTotal"></p>
-        <p id="ordHint"></p>
-        <div class="ok-acts">
-          <button class="ok-close" id="ordClose" type="button" data-en="Close">تمام، اقفل</button>
-        </div>
+        <p id="ordTotal" class="done-tot"></p>
+        <ol class="done-steps">
+          <li><b>1</b><span data-en="We confirm the items and quantities by phone.">بنأكد الأصناف والكميات على التليفون.</span></li>
+          <li><b>2</b><span data-en="We agree the delivery time and the final price with you.">بنحدد معاك ميعاد التوصيل والسعر النهائي.</span></li>
+          <li><b>3</b><span data-en="The order arrives at the time we agreed.">الطلب بيوصلك في الميعاد اللي اتفقنا عليه.</span></li>
+        </ol>
+        <p id="ordHint" hidden></p>
+        <button class="btn btn-primary co-send" id="ordClose" type="button" data-en="Done">تمام</button>
       </div>
     </div>
   </div>
@@ -1189,7 +1301,6 @@ window.__DWBOOT = function () {
     if (bar) bar.hidden = count === 0;
     document.body.classList.toggle('has-cart', count > 0);
     if (cbCount) cbCount.textContent = count;
-    if (count === 0 && sheet && !sheet.hidden) closeSheet();
     syncCards();
     if (sheet && !sheet.hidden) renderSheet();
     save();
@@ -1211,21 +1322,39 @@ window.__DWBOOT = function () {
   }
 
   function renderSheet() {
-    var html = '';
+    var html = '', cnt = 0;
     order.forEach(function (id) {
       var it = cart[id];
       if (!it) return;
+      cnt += it.q;
       var unit = BYID[id] ? parseFloat(BYID[id].p || 0) : 0;
-      var priceLine = unit > 0
-        ? '<small class="sl-pr">' + money(unit) + ' ' + window.DWT('ج.م', 'EGP') + ' × ' + it.q + ' = <b>' + money(unit * it.q) + ' ' + window.DWT('ج.م', 'EGP') + '</b></small>'
-        : '<small class="sl-pr">' + window.DWT('السعر بنأكده معاك', 'Price confirmed with you') + '</small>';
+      var lineTot = unit > 0
+        ? money(unit * it.q) + ' ' + window.DWT('ج.م', 'EGP')
+        : window.DWT('السعر بنأكده معاك', 'Price on the call');
+      var unitTxt = unit > 0 ? money(unit) + ' ' + window.DWT('ج.م', 'EGP') : '';
       html += '<li data-id="' + id + '">' +
-        '<span class="sl-nm">' + esc(window.DWPN(id, it.n)) + '<small>' + window.DWT('كود: ', 'Code: ') + esc(id) + ((BYID[id] && BYID[id].av === 0) ? ' · ' + window.DWT('غير متوفر حاليًا', 'currently unavailable') : '') + '</small>' + priceLine + '</span>' +
-        '<span class="sl-q"><button class="sl-b" type="button" data-q="-1" aria-label="قلل الكمية">−</button><b class="sl-n">' + it.q + '</b><button class="sl-b" type="button" data-q="1" aria-label="زود الكمية">+</button></span>' +
-        '<button class="sl-del" type="button" data-del="1" aria-label="' + window.DWT('احذف الصنف من السلة', 'Remove item from cart') + '">' + window.DWT('حذف', 'Remove') + '</button>' +
-        '</li>';
+        '<span class="co-th"><img src="assets/products/' + esc(id) + '.webp" alt="" width="44" height="44" loading="lazy" decoding="async" onerror="this.style.visibility=\'hidden\'"></span>' +
+        '<span class="co-nm"><b>' + esc(window.DWPN(id, it.n)) + '</b><small>' + esc(id) +
+          (unitTxt ? ' · <span class="co-unit">' + unitTxt + '</span>' : '') +
+          ((BYID[id] && BYID[id].av === 0) ? ' · ' + window.DWT('غير متوفر حاليًا', 'currently unavailable') : '') +
+        '</small></span>' +
+        '<span class="co-side"><b class="co-line-tot">' + lineTot + '</b>' +
+          '<span class="co-qty"><button type="button" data-q="-1" aria-label="' + window.DWT('قلل الكمية', 'Decrease quantity') + '">−</button><b>' + it.q + '</b><button type="button" data-q="1" aria-label="' + window.DWT('زود الكمية', 'Increase quantity') + '">+</button></span>' +
+          '<button class="co-rm" type="button" data-del="1" aria-label="' + window.DWT('احذف الصنف من السلة', 'Remove item from cart') + '">' + window.DWT('حذف', 'Remove') + '</button>' +
+        '</span></li>';
     });
     if (csList) csList.innerHTML = html;
+    var empty = !cnt;
+    if (coEmpty) coEmpty.hidden = !empty;
+    if (ordForm) ordForm.hidden = empty;
+    if (coFoot) coFoot.hidden = empty;
+    var sumCard = document.getElementById('coSumCard');
+    if (sumCard) sumCard.hidden = empty;
+    var totCard = document.getElementById('coTotCard');
+    if (totCard) totCard.hidden = empty;
+    if (coSub) coSub.textContent = empty
+      ? window.DWT('مفيش أصناف', 'No items')
+      : cnt + ' ' + window.DWT('قطعة', 'items');
     paintSum();
   }
 
@@ -1338,6 +1467,15 @@ window.__DWBOOT = function () {
       ordSendBtn = document.getElementById('ordSend'),
       ordMsgEl = document.getElementById('ordMsg'),
       ordSumEl = document.getElementById('ordSum'),
+      coEmpty = document.getElementById('coEmpty'),
+      coFoot = document.getElementById('coFoot'),
+      coSub = document.getElementById('coSub'),
+      coBody = document.getElementById('coBody'),
+      coCount = document.getElementById('coCount'),
+      coTotal = document.getElementById('coTotal'),
+      coSendTotal = document.getElementById('coSendTotal'),
+      errName = document.getElementById('errName'),
+      errPhone = document.getElementById('errPhone'),
       CUST = 'dw_cust_v1';
 
   /* بيانات العميل آخر مرة — عشان ميكتبهاش كل طلب */
@@ -1369,6 +1507,9 @@ window.__DWBOOT = function () {
       cnt += it.q;
       if (pr > 0) tot += pr * it.q; else missing++;
     });
+    if (coCount) coCount.textContent = cnt;
+    if (coTotal) coTotal.textContent = money(tot) + ' ' + window.DWT('ج.م', 'EGP');
+    if (coSendTotal) coSendTotal.textContent = money(tot) + ' ' + window.DWT('ج.م', 'EGP');
     if (!cnt) { ordSumEl.innerHTML = ''; return; }
     ordSumEl.innerHTML = '<span>' + window.DWT('الإجمالي', 'Total') + ' <b>' + money(tot) + ' ' + window.DWT('ج.م', 'EGP') + '</b></span>' +
       (missing ? '<small>' + window.DWT(missing + ' صنف من غير سعر على الموقع — بنأكده معاك.', missing + ' item(s) have no price on the site — we confirm it with you.') + '</small>' : '');
@@ -1386,7 +1527,7 @@ window.__DWBOOT = function () {
     var no = document.getElementById('ordNo'),
         tt = document.getElementById('ordTotal'),
         hh = document.getElementById('ordHint');
-    if (no) no.innerHTML = window.DWT('رقم الطلب: ', 'Order number: ') + '<b>' + esc(res.order_no) + '</b>';
+    if (no) no.textContent = res.order_no || '';
     var itEl = document.getElementById('ordItems');
     if (itEl) {
       var rows = (res.items || []).map(function (x) {
@@ -1401,6 +1542,12 @@ window.__DWBOOT = function () {
     if (hh) hh.textContent = window.DWT('وصلنا الطلب وهنكلمك على الرقم اللي كتبته لتأكيد الأصناف وميعاد التوصيل.', 'We have your order and will call the number you gave us to confirm the items and the delivery time.');
     if (sheet) { sheet.hidden = false; document.body.classList.add('lock'); }
   }
+  function setFieldErr(which, on) {
+    var inp = which === 'name' ? ordName : ordPhone;
+    var box = which === 'name' ? errName : errPhone;
+    if (inp) inp.classList.toggle('bad', !!on);
+    if (box) box.hidden = !on;
+  }
   function submitOrder() {
     if (!ordName || !ordPhone || !ordSendBtn) return;
     var name = (ordName.value || '').trim(),
@@ -1408,15 +1555,19 @@ window.__DWBOOT = function () {
         shop = (ordShop ? ordShop.value : '').trim(),
         note = (ordNote ? ordNote.value : '').trim(),
         digits = phone.replace(/\D/g, '');
-    ordName.classList.toggle('bad', name.length < 2);
-    ordPhone.classList.toggle('bad', digits.length < 8);
+    setFieldErr('name', name.length < 2);
+    setFieldErr('phone', digits.length < 8);
     if (name.length < 2) {
-      showMsg(window.DWORDER ? window.DWORDER.message({ code: 'NAME_REQUIRED' }) : window.DWT('اكتب اسم حضرتك الأول.', 'Please write your name first.'), true);
-      ordName.focus(); return;
+      showMsg('');
+      ordName.focus();
+      try { ordName.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
+      return;
     }
     if (digits.length < 8) {
-      showMsg(window.DWORDER ? window.DWORDER.message({ code: 'PHONE_INVALID' }) : window.DWT('رقم الموبايل مش مظبوط.', 'That phone number does not look right.'), true);
-      ordPhone.focus(); return;
+      showMsg('');
+      ordPhone.focus();
+      try { ordPhone.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
+      return;
     }
     var items = [];
     order.forEach(function (id) { if (cart[id]) items.push({ code: id, qty: cart[id].q }); });
@@ -1451,8 +1602,30 @@ window.__DWBOOT = function () {
       });
   }
   if (ordSendBtn) ordSendBtn.addEventListener('click', submitOrder);
-  if (ordName) ordName.addEventListener('input', function () { ordName.classList.remove('bad'); });
-  if (ordPhone) ordPhone.addEventListener('input', function () { ordPhone.classList.remove('bad'); });
+  if (ordName) {
+    ordName.addEventListener('input', function () { setFieldErr('name', false); });
+    ordName.addEventListener('blur', function () {
+      var v = (ordName.value || '').trim();
+      if (v.length) setFieldErr('name', v.length < 2);
+    });
+  }
+  if (ordPhone) {
+    ordPhone.addEventListener('input', function () { setFieldErr('phone', false); });
+    ordPhone.addEventListener('blur', function () {
+      var d = (ordPhone.value || '').replace(/\D/g, '');
+      if (d.length) setFieldErr('phone', d.length < 8);
+    });
+  }
+  var coAddMoreBtn = document.getElementById('coAddMore');
+  if (coAddMoreBtn) coAddMoreBtn.addEventListener('click', function () {
+    closeSheet();
+    say(window.DWT('اختار من الأصناف ✓', 'Pick from the products ✓'), 1400);
+  });
+  var coEmptyGoBtn = document.getElementById('coEmptyGo');
+  if (coEmptyGoBtn) coEmptyGoBtn.addEventListener('click', function () {
+    closeSheet();
+    location.hash = '#/products';
+  });
   var ordCloseBtn = document.getElementById('ordClose');
   if (ordCloseBtn) ordCloseBtn.addEventListener('click', function () {
     resetDone(); closeSheet();
