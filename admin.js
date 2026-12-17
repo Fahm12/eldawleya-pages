@@ -6,7 +6,7 @@
   var S = {
     sess: null, cats: [], groups: [], prods: [], settings: {},
     q: '', cat: 'all', tab: 'items', shown: 0, page: 60,
-    edit: null, editingId: null, root: null, orders: [], oloaded: false, oErr: null, oMore: false, oBusy: false
+    edit: null, editingId: null, root: null, orders: [], oloaded: false, oErr: null, oMore: false, oBusy: false, ordView: null, oPoll: null
   };
 
   function esc(s) {
@@ -303,6 +303,27 @@
 #dwAdmin .dw-ord-f{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:9px;padding-top:8px;border-top:1px solid rgba(23,97,74,.1);font-size:11.5px;font-weight:800;color:#3D4A45}
 #dwAdmin .dw-ord-f b{color:#0B2B22;font-size:12.5px}
 #dwAdmin .dw-ord-acts{display:flex;gap:6px;margin-inline-start:auto;flex-wrap:wrap}
+#dwAdmin .dw-ord{cursor:pointer}
+#dwAdmin .dw-ov{position:fixed;inset:0;z-index:40;background:rgba(8,26,20,.45);display:flex;align-items:flex-end;justify-content:center}
+#dwAdmin .dw-ov-card{background:#fff;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;box-shadow:0 -8px 40px rgba(8,26,20,.25)}
+@media(min-width:640px){#dwAdmin .dw-ov{align-items:center;padding:24px}#dwAdmin .dw-ov-card{border-radius:18px}}
+#dwAdmin .dw-ov-h{display:flex;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid rgba(23,97,74,.12);position:sticky;top:0;background:#fff;z-index:1}
+#dwAdmin .dw-ov-h b{font-size:15px;color:#0B2B22}
+#dwAdmin .dw-ov-x{margin-inline-start:auto;border:0;background:rgba(23,97,74,.08);width:32px;height:32px;border-radius:50%;font-size:18px;font-weight:900;color:#0B2B22;cursor:pointer}
+#dwAdmin .dw-ov-b{padding:14px 16px calc(18px + env(safe-area-inset-bottom))}
+#dwAdmin .dw-ov-kv{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;margin:0 0 12px;font-size:13px}
+#dwAdmin .dw-ov-kv dt{color:#6B7A72;font-weight:800}
+#dwAdmin .dw-ov-kv dd{margin:0;color:#0B2B22;font-weight:800;word-break:break-word}
+#dwAdmin .dw-ov-kv dd a{color:#17614A;text-decoration:underline}
+#dwAdmin .dw-ov-t{width:100%;border-collapse:collapse;font-size:12.5px}
+#dwAdmin .dw-ov-t th{text-align:start;color:#6B7A72;font-weight:800;padding:6px 4px;border-bottom:1px solid rgba(23,97,74,.14);font-size:11.5px}
+#dwAdmin .dw-ov-t td{padding:7px 4px;border-bottom:1px solid rgba(23,97,74,.07);color:#12211C;font-weight:800}
+#dwAdmin .dw-ov-t td small{display:block;color:#8A9A92;font-weight:700;font-size:10.5px}
+#dwAdmin .dw-ov-t td.n{white-space:nowrap;color:#6B7A72}
+#dwAdmin .dw-ov-t td.t{white-space:nowrap;color:#A2650A}
+#dwAdmin .dw-ov-tot{margin-top:10px;font-size:13px;font-weight:800;color:#3D4A45}
+#dwAdmin .dw-ov-tot b{color:#0B2B22;font-size:15px}
+#dwAdmin .dw-ov-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
 `;
 
   /* ---------------- الطلبات ---------------- */
@@ -315,11 +336,12 @@
     } catch (e) { return String(s || ''); }
   }
   var O_PAGE = 100;
-  function loadOrders(more) {
+  function loadOrders(more, limit) {
     if (S.oBusy) return Promise.resolve();
     S.oBusy = true;
+    var lim = limit || O_PAGE;
     var offset = more ? (S.orders || []).length : 0;
-    return api('/rest/v1/orders?select=id,order_no,customer_name,customer_phone,shop_name,note,items_count,total,status,source,created_at,order_items(code,name,unit_price,qty,line_total)&order=created_at.desc&limit=' + O_PAGE + (offset ? '&offset=' + offset : ''))
+    return api('/rest/v1/orders?select=id,order_no,customer_name,customer_phone,shop_name,note,items_count,total,status,source,created_at,updated_at,order_items(code,name,unit_price,qty,line_total)&order=created_at.desc&limit=' + lim + (offset ? '&offset=' + offset : ''))
       .then(function (rows) {
         rows = rows || [];
         S.orders = more ? (S.orders || []).concat(rows) : rows;
@@ -340,10 +362,56 @@
       '<button class="dw-tab' + (S.tab === 'settings' ? ' on' : '') + '" data-tab="settings">الإعدادات</button>' +
       '</div>';
   }
+  function ordSig() {
+    return (S.orders || []).map(function (o) {
+      return o.id + ':' + o.status + ':' + o.total + ':' + o.items_count + ':' + (o.updated_at || '');
+    }).join('|');
+  }
+  function ordCountText() {
+    var list = S.orders || [];
+    return S.oErr ? 'مش قادرين نحمّل الطلبات' : (list.length ? list.length + ' طلب — الأحدث الأول' : 'مفيش طلبات لسه');
+  }
+  function freshCount() {
+    return (S.orders || []).filter(function (o) { return o.status === 'new'; }).length;
+  }
+  function refreshBadge() {
+    var b = document.querySelector('#dwAdmin [data-tab="orders"]');
+    if (!b) return;
+    var f = freshCount();
+    b.innerHTML = 'الطلبات' + (f ? ' <b>' + f + '</b>' : '');
+  }
+  function statusBtns(o) {
+    return (o.status === 'new' ? '<button class="dw-b pri" data-st="confirmed" type="button">اتأكد</button>' : '') +
+      (o.status !== 'delivered' && o.status !== 'cancelled' ? '<button class="dw-b" data-st="delivered" type="button">اتسلّم</button>' : '') +
+      (o.status !== 'cancelled' ? '<button class="dw-b red" data-st="cancelled" type="button">إلغاء</button>' : '') +
+      (o.status === 'cancelled' ? '<button class="dw-b" data-st="new" type="button">رجّعه جديد</button>' : '');
+  }
+  function waLink(ph) {
+    return 'https://wa.me/' + String(ph || '').replace(/[^0-9]/g, '').replace(/^0+/, '20');
+  }
+  function ordCardHTML(o) {
+    var items = (o.order_items || []).map(function (it) {
+      return '<li><span class="dw-oi-n">' + esc(it.name) + ' <small>' + esc(it.code) + '</small></span>' +
+        '<span class="dw-oi-p">' + it.qty + ' × ' + money(it.unit_price) + ' = <b>' + money(it.line_total) + '</b></span></li>';
+    }).join('');
+    var ph = String(o.customer_phone || '');
+    return '<div class="dw-ord ' + esc(o.status) + '" data-oid="' + o.id + '">' +
+      '<div class="dw-ord-h"><b>' + esc(o.order_no) + '</b>' +
+      '<span class="dw-ord-st ' + esc(o.status) + '">' + (OST[o.status] || o.status) + '</span>' +
+      (o.source === 'preview' ? '<span class="dw-ord-tag">تجريبي</span>' : '') +
+      '<time>' + esc(odate(o.created_at)) + '</time></div>' +
+      '<div class="dw-ord-c"><b>' + esc(o.customer_name) + '</b>' + (o.shop_name ? ' · ' + esc(o.shop_name) : '') +
+      '<div class="dw-ord-ph"><a href="tel:' + esc(ph) + '">' + esc(ph) + '</a>' +
+      '<a href="' + esc(waLink(ph)) + '" target="_blank" rel="noopener">واتساب</a></div></div>' +
+      (o.note ? '<p class="dw-ord-note">ملاحظة: ' + esc(o.note) + '</p>' : '') +
+      '<ul class="dw-ord-items">' + items + '</ul>' +
+      '<div class="dw-ord-f"><span>' + o.items_count + ' صنف · الإجمالي <b>' + money(o.total) + ' ج.م</b></span>' +
+      '<span class="dw-ord-acts">' + statusBtns(o) + '</span></div></div>';
+  }
   function ordersHTML() {
     var list = S.orders || [];
     var head = tabsHTML() +
-      '<div class="dw-count">' + (S.oErr ? 'مش قادرين نحمّل الطلبات' : (list.length ? list.length + ' طلب — الأحدث الأول' : 'مفيش طلبات لسه')) +
+      '<div class="dw-count"><span id="dwOrdCount">' + ordCountText() + '</span>' +
       ' <button class="dw-b" id="dwOrdRefresh" type="button">تحديث</button></div>';
     if (S.oErr) {
       return head + '<div class="dw-login"><h2>مش قادرين نحمّل الطلبات</h2>' +
@@ -354,37 +422,124 @@
     if (!list.length) {
       return head + '<div class="dw-login"><h2>مفيش طلبات لسه</h2><p>أول ما عميل يبعت طلب من الموقع، هيظهر هنا باسمه ورقمه والأصناف والإجمالي.</p></div>';
     }
-    var cards = list.map(function (o) {
-      var items = (o.order_items || []).map(function (it) {
-        return '<li><span class="dw-oi-n">' + esc(it.name) + ' <small>' + esc(it.code) + '</small></span>' +
-          '<span class="dw-oi-p">' + it.qty + ' × ' + money(it.unit_price) + ' = <b>' + money(it.line_total) + '</b></span></li>';
-      }).join('');
-      var ph = String(o.customer_phone || '');
-      var wa = 'https://wa.me/' + ph.replace(/[^0-9]/g, '').replace(/^0+/, '20');
-      return '<div class="dw-ord ' + esc(o.status) + '" data-oid="' + o.id + '">' +
-        '<div class="dw-ord-h"><b>' + esc(o.order_no) + '</b>' +
-        '<span class="dw-ord-st ' + esc(o.status) + '">' + (OST[o.status] || o.status) + '</span>' +
-        (o.source === 'preview' ? '<span class="dw-ord-tag">تجريبي</span>' : '') +
-        '<time>' + esc(odate(o.created_at)) + '</time></div>' +
-        '<div class="dw-ord-c"><b>' + esc(o.customer_name) + '</b>' + (o.shop_name ? ' · ' + esc(o.shop_name) : '') +
-        '<div class="dw-ord-ph"><a href="tel:' + esc(ph) + '">' + esc(ph) + '</a>' +
-        '<a href="' + esc(wa) + '" target="_blank" rel="noopener">واتساب</a></div></div>' +
-        (o.note ? '<p class="dw-ord-note">ملاحظة: ' + esc(o.note) + '</p>' : '') +
-        '<ul class="dw-ord-items">' + items + '</ul>' +
-        '<div class="dw-ord-f"><span>' + o.items_count + ' صنف · الإجمالي <b>' + money(o.total) + ' ج.م</b></span>' +
-        '<span class="dw-ord-acts">' +
-        (o.status === 'new' ? '<button class="dw-b pri" data-st="confirmed">اتأكد</button>' : '') +
-        (o.status !== 'delivered' && o.status !== 'cancelled' ? '<button class="dw-b" data-st="delivered">اتسلّم</button>' : '') +
-        (o.status !== 'cancelled' ? '<button class="dw-b red" data-st="cancelled">إلغاء</button>' : '') +
-        (o.status === 'cancelled' ? '<button class="dw-b" data-st="new">رجّعه جديد</button>' : '') +
-        '</span></div></div>';
-    }).join('');
-    return head + '<div id="dwOrders">' + cards + '</div>' +
+    return head + '<div id="dwOrders">' + list.map(ordCardHTML).join('') + '</div>' +
       (S.oMore ? '<button class="dw-b pri" id="dwOrdMore" style="width:100%;height:44px;margin-top:6px" type="button">عرض طلبات أقدم</button>' : '');
+  }
+  function ordViewHTML(o) {
+    var ph = String(o.customer_phone || '');
+    var rows = (o.order_items || []).map(function (it) {
+      return '<tr><td>' + esc(it.name) + '<small>' + esc(it.code) + '</small></td>' +
+        '<td class="n">' + it.qty + '</td>' +
+        '<td class="n">' + money(it.unit_price) + '</td>' +
+        '<td class="t">' + money(it.line_total) + '</td></tr>';
+    }).join('');
+    return '<div class="dw-ov" id="dwOrdView"><div class="dw-ov-card" role="dialog" aria-modal="true">' +
+      '<div class="dw-ov-h"><b>' + esc(o.order_no) + '</b>' +
+      '<span class="dw-ord-st ' + esc(o.status) + '">' + (OST[o.status] || o.status) + '</span>' +
+      '<button class="dw-ov-x" id="dwOrdViewX" type="button" aria-label="اقفل">×</button></div>' +
+      '<div class="dw-ov-b">' +
+      '<dl class="dw-ov-kv">' +
+      '<dt>العميل</dt><dd>' + esc(o.customer_name) + '</dd>' +
+      '<dt>الموبايل</dt><dd><a href="tel:' + esc(ph) + '">' + esc(ph) + '</a> · <a href="' + esc(waLink(ph)) + '" target="_blank" rel="noopener">واتساب</a></dd>' +
+      '<dt>المحل</dt><dd>' + (o.shop_name ? esc(o.shop_name) : '—') + '</dd>' +
+      '<dt>ملاحظات</dt><dd>' + (o.note ? esc(o.note) : '—') + '</dd>' +
+      '<dt>الوقت</dt><dd>' + esc(odate(o.created_at)) + '</dd>' +
+      '</dl>' +
+      '<table class="dw-ov-t"><thead><tr><th>الصنف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      '<div class="dw-ov-tot">' + o.items_count + ' صنف · الإجمالي <b>' + money(o.total) + ' ج.م</b></div>' +
+      '<div class="dw-ov-acts">' + statusBtns(o) + '</div>' +
+      '</div></div></div>';
+  }
+  function openOrd(id) {
+    var o = (S.orders || []).filter(function (x) { return x.id === id; })[0];
+    if (!o) return;
+    S.ordView = id;
+    paintOrdView();
+  }
+  function closeOrd() {
+    S.ordView = null;
+    var el = document.getElementById('dwOrdView');
+    if (el && el.parentNode) el.parentNode.removeChild(el);
+  }
+  function paintOrdView() {
+    var o = (S.orders || []).filter(function (x) { return x.id === S.ordView; })[0];
+    if (!o) { closeOrd(); return; }
+    var host = document.getElementById('dwAdmin');
+    if (!host) return;
+    var el = document.getElementById('dwOrdView');
+    var tmp = document.createElement('div');
+    tmp.innerHTML = ordViewHTML(o);
+    var fresh = tmp.firstChild;
+    if (el && el.parentNode) el.parentNode.replaceChild(fresh, el);
+    else host.appendChild(fresh);
+    bindOrdView();
+  }
+  function bindOrdView() {
+    var el = document.getElementById('dwOrdView');
+    if (!el) return;
+    var x = document.getElementById('dwOrdViewX');
+    if (x) x.addEventListener('click', function (e) { e.preventDefault(); closeOrd(); });
+    el.addEventListener('click', function (e) { if (e.target === el) closeOrd(); });
+    el.querySelectorAll('[data-st]').forEach(function (btn) {
+      btn.addEventListener('click', function (e) { e.stopPropagation(); setStatus(S.ordView, btn.getAttribute('data-st')); });
+    });
+  }
+  function bindOrdCards() {
+    document.querySelectorAll('#dwOrders .dw-ord').forEach(function (card) {
+      var id = Number(card.getAttribute('data-oid'));
+      card.addEventListener('click', function (e) {
+        if (e.target.closest('button') || e.target.closest('a')) return;
+        openOrd(id);
+      });
+      card.querySelectorAll('[data-st]').forEach(function (btn) {
+        btn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          setStatus(id, btn.getAttribute('data-st'));
+        });
+      });
+    });
+  }
+  function setStatus(id, st) {
+    var o = (S.orders || []).filter(function (x) { return x.id === id; })[0];
+    if (!o) return;
+    if (st === 'cancelled' && !confirm('تلغي الطلب ' + (o.order_no || '') + '؟')) return;
+    busy(true);
+    api('/rest/v1/orders?id=eq.' + id, {
+      method: 'PATCH', body: JSON.stringify({ status: st, updated_at: new Date().toISOString() }),
+      headers: { Prefer: 'return=representation' }
+    }).then(function (rows) {
+      o.status = st;
+      if (rows && rows[0] && rows[0].updated_at) o.updated_at = rows[0].updated_at;
+      busy(false);
+      repaintOrders(); paintOrdView(); refreshBadge();
+      toast('الطلب بقى: ' + (OST[st] || st));
+    }).catch(function (e) { busy(false); toast('ماحصلش: ' + e.message, true); });
+  }
+  function repaintOrders() {
+    if (S.tab !== 'orders' || !S.sess) return;
+    var sc = document.getElementById('dwAdmin');
+    var top = sc ? sc.scrollTop : 0;
+    var wrap = document.getElementById('dwOrders');
+    var cnt = document.getElementById('dwOrdCount');
+    if (!wrap || !cnt) { render(); return; }
+    wrap.innerHTML = (S.orders || []).map(ordCardHTML).join('');
+    cnt.textContent = ordCountText();
+    bindOrdCards();
+    if (sc) sc.scrollTop = top;
+  }
+  function quietRefresh() {
+    if (!S.sess || S.oBusy || document.hidden || !S.oloaded || S.tab !== 'orders') return;
+    var before = ordSig();
+    var keep = Math.max(O_PAGE, (S.orders || []).length);
+    loadOrders(false, keep).then(function () {
+      if (S.oErr) { S.oErr = null; return; }
+      if (ordSig() === before) return;
+      repaintOrders(); paintOrdView(); refreshBadge();
+    });
   }
   function bindOrders() {
     document.querySelectorAll('#dwAdmin [data-tab]').forEach(function (b) {
-      b.addEventListener('click', function () { S.tab = b.getAttribute('data-tab'); if (S.tab === 'orders') { render(); } else render(); });
+      b.addEventListener('click', function () { S.tab = b.getAttribute('data-tab'); render(); });
     });
     var rf = document.getElementById('dwOrdRefresh');
     if (rf) rf.addEventListener('click', function () {
@@ -407,29 +562,7 @@
         if (sc2) sc2.scrollTop = top;
       });
     });
-    document.querySelectorAll('#dwOrders .dw-ord').forEach(function (card) {
-      var id = Number(card.getAttribute('data-oid'));
-      card.querySelectorAll('[data-st]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          var st = btn.getAttribute('data-st');
-          if (st === 'cancelled') {
-            var oc = S.orders.filter(function (x) { return x.id === id; })[0];
-            var label = (oc && oc.order_no) ? oc.order_no : '';
-            if (!confirm('تلغي الطلب ' + label + '؟')) return;
-          }
-          busy(true);
-          api('/rest/v1/orders?id=eq.' + id, {
-            method: 'PATCH', body: JSON.stringify({ status: st, updated_at: new Date().toISOString() }),
-            headers: { Prefer: 'return=representation' }
-          }).then(function () {
-            var o = S.orders.filter(function (x) { return x.id === id; })[0];
-            if (o) o.status = st;
-            busy(false); render();
-            toast('الطلب بقى: ' + (OST[st] || st));
-          }).catch(function (e) { busy(false); toast('ماحصلش: ' + e.message, true); });
-        });
-      });
-    });
+    bindOrdCards();
   }
 
   /* ---------------- render ---------------- */
@@ -452,9 +585,23 @@
     });
     loadSession();
     render();
+    if (S.oPoll) clearInterval(S.oPoll);
+    S.oPoll = setInterval(quietRefresh, 18000);
+    if (!S.onVis) {
+      S.onVis = function () { if (!document.hidden) quietRefresh(); };
+      document.addEventListener('visibilitychange', S.onVis);
+    }
+    if (!S.onEsc) {
+      S.onEsc = function (e) { if (e.key === 'Escape' && S.ordView) closeOrd(); };
+      document.addEventListener('keydown', S.onEsc);
+    }
   }
 
   function unmount() {
+    if (S.oPoll) { clearInterval(S.oPoll); S.oPoll = null; }
+    if (S.onVis) { document.removeEventListener('visibilitychange', S.onVis); S.onVis = null; }
+    if (S.onEsc) { document.removeEventListener('keydown', S.onEsc); S.onEsc = null; }
+    closeOrd();
     var r = document.getElementById('dwAdmin');
     if (r && r.parentNode) r.parentNode.removeChild(r);
     document.body.classList.remove('in-admin');
