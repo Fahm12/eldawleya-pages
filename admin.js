@@ -26,6 +26,17 @@
     return (Math.round(n * 100) / 100).toString();
   }
 
+  function ordErrText(e) {
+    var m = String((e && e.message) || e || '');
+    if (m.indexOf('PLACEMENT_FAILED') > -1) return 'الصنف ماتضافش — القسم ما اتسجلش، جرّب تاني';
+    if (m.indexOf('ORPHAN_PRODUCT') > -1) return 'الصنف اتضاف من غير قسم — امسحه من اللوحة';
+    if (m.indexOf('duplicate') > -1) {
+      if (m.indexOf('placement') > -1) return 'الصنف موجود بالفعل في القسم ده';
+      return 'الكود مستخدم قبل كده';
+    }
+    return m;
+  }
+
   /* ---------------- session ---------------- */
   function loadSession() {
     try { S.sess = JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) { S.sess = null; }
@@ -750,7 +761,13 @@
             return api('/rest/v1/placements', {
               method: 'POST', body: JSON.stringify([{ product_id: np.id, group_id: groupId, sort: 0 }]),
               headers: { Prefer: 'return=representation' }
-            }).then(function (pl) { np.placements = pl; return np; });
+            }).then(function (pl) { np.placements = pl; return np; }, function () {
+              // القسم ما اتسجلش: نشيل الصنف تاني عشان ما يفضلش صنف من غير قسم في الداتابيز
+              return api('/rest/v1/products?id=eq.' + np.id, { method: 'DELETE' }).then(
+                function () { throw new Error('PLACEMENT_FAILED'); },
+                function () { throw new Error('ORPHAN_PRODUCT'); }
+              );
+            });
           })
           .then(function (np) {
             S.prods.push(np);
@@ -760,14 +777,21 @@
             var r = document.getElementById('dwAdmin'); if (r) r.scrollTop = 0;
             toast('الصنف اتضاف');
           })
-          .catch(function (e) { busy(false); toast('ماحصلش: ' + (String(e.message).indexOf('duplicate') > -1 ? 'الكود مستخدم قبل كده' : e.message), true); });
+          .catch(function (e) { busy(false); toast('ماحصلش: ' + ordErrText(e), true); });
       } else {
         var patch = { name: name, price: price, code: code, image_path: newImg === null ? p.image_path : (newImg || null), updated_at: new Date().toISOString() };
         api('/rest/v1/products?id=eq.' + p.id, { method: 'PATCH', body: JSON.stringify(patch), headers: { Prefer: 'return=representation' } })
           .then(function () {
             var oldGroup = c ? c.group.id : null;
             if (groupId !== oldGroup) {
-              return api('/rest/v1/placements?product_id=eq.' + p.id, { method: 'DELETE' }).then(function () {
+              // بننقل القسم الموجود بدل ما نمسح كل أقسام الصنف ونعمل واحد جديد.
+              // كده لو حصل خطأ الصنف بيفضل في قسمه القديم ومش بيختفي من الكتالوج.
+              var moveUrl = '/rest/v1/placements?product_id=eq.' + p.id + (oldGroup ? '&group_id=eq.' + oldGroup : '');
+              return api(moveUrl, {
+                method: 'PATCH', body: JSON.stringify({ group_id: groupId }), headers: { Prefer: 'return=representation' }
+              }).then(function (rows) {
+                if (rows && rows.length) { p.placements = rows; return; }
+                // مفيش صف قديم يتنقل (صنف من غير قسم) — نضيف القسم الجديد
                 return api('/rest/v1/placements', {
                   method: 'POST', body: JSON.stringify([{ product_id: p.id, group_id: groupId, sort: 0 }]),
                   headers: { Prefer: 'return=representation' }
@@ -780,7 +804,7 @@
             p.image_path = patch.image_path;
             busy(false); box.remove(); render(); toast('التعديل اتحفظ');
           })
-          .catch(function (e) { busy(false); toast('ماحصلش: ' + e.message, true); });
+          .catch(function (e) { busy(false); toast('ماحصلش: ' + ordErrText(e), true); });
       }
     });
   }
