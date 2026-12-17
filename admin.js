@@ -861,7 +861,13 @@
   function route() {
     if (!SB.url || !SB.key) return;
     if (window.DW_ADMIN_STANDALONE) { document.title = 'لوحة التحكم · الدولية'; mount(); return; }
-    if (location.hash.replace(/\/$/, '') === '#/admin') { location.replace('/admin'); return; }
+    if (location.hash.replace(/\/$/, '') === '#/admin') {
+      // مسار نسبي، لأن الموقع ممكن يبقى تحت مجلد (زي نسخة GitHub Pages)
+      var dir = location.pathname;
+      if (!/\/$/.test(dir)) dir = /\.[a-z0-9]+$/i.test(dir) ? dir.replace(/[^/]*$/, '') : dir + '/';
+      location.replace(dir + 'admin/');
+      return;
+    }
     unmount();
   }
   window.addEventListener('hashchange', route);
