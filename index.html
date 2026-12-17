@@ -1320,6 +1320,8 @@ window.__DWBOOT = function () {
         cartBtn.classList.remove('pulse');
         void cartBtn.offsetWidth;
         cartBtn.classList.add('pulse');
+        clearTimeout(cartBtn._pt);
+        cartBtn._pt = setTimeout(function () { cartBtn.classList.remove('pulse'); }, 620);
       }
       cartBtn._n = count;
     }
