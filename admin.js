@@ -650,7 +650,7 @@
     };
     return tabsHTML() +
       '<div class="dw-sec-title">أرقام التواصل</div>' +
-      f('wa_order', 'رقم واتساب الطلبات', 'بالصيغة الدولية من غير + مثال: 201013377831', 'tel') +
+      f('wa_order', 'رقم واتساب التواصل', 'بيظهر في أزرار «تواصل على واتساب» — بالصيغة الدولية من غير + مثال: 201013377831', 'tel') +
       f('phone_landline', 'التليفون الأرضي', 'مثال: +20473101616', 'tel') +
       f('phone_mobile1', 'موبايل 1', 'مثال: +201097901594', 'tel') +
       f('phone_mobile2', 'موبايل 2', 'مثال: +201065008194', 'tel') +
@@ -658,8 +658,6 @@
       f('delivery_chip', 'سطر التوصيل في الهيرو') +
       f('delivery_note1', 'التوصيل — سطر 1 (الفوتر)') +
       f('delivery_note2', 'التوصيل — سطر 2 (الفوتر)') +
-      '<div class="dw-sec-title">رسالة الواتساب</div>' +
-      f('cart_intro', 'أول سطر في رسالة الطلب', 'بيتبعت قبل قايمة الأصناف', 'area') +
       '<div class="dw-sec-title">صورة الهيرو</div>' +
       '<div class="dw-prev" id="dwHeroPrev">' + (s.hero_image ? '<img src="' + esc(s.hero_image) + '" alt="">' : 'مفيش صورة') + '</div>' +
       '<div class="dw-acts"><label class="dw-b" style="display:inline-block">تغيير صورة الهيرو<input id="dwHeroFile" type="file" accept="image/*" style="display:none"></label></div>' +

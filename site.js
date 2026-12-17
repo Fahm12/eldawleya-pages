@@ -46,12 +46,6 @@
 
   function applySettings(s) {
     if (!s) return;
-    var C = window.CONFIG;
-    if (C) {
-      if (s.wa_order) C.whatsapp = String(s.wa_order).replace(/[^0-9]/g, '');
-      if (s.cart_intro) C.cartIntro = s.cart_intro;
-      if (s.order_intro) C.orderIntro = s.order_intro;
-    }
     var els = document.querySelectorAll('[data-set]');
     for (var i = 0; i < els.length; i++) {
       var el = els[i], k = el.getAttribute('data-set'), v = s[k];
