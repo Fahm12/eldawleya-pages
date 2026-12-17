@@ -340,6 +340,14 @@ body.has-cart .toast{bottom:98px}
 .sl-sum{flex:none;min-width:56px;text-align:end;font-size:12.5px;font-weight:900;color:var(--saffron-dark,#A2650A)}
 .sl-del{flex:none;background:transparent;border:0;padding:4px 2px;cursor:pointer;color:#9A5A4E;
   font-family:inherit;font-size:11px;font-weight:800;text-decoration:underline}
+.sl-nm small.sl-pr{color:var(--saffron-dark,#A2650A);font-weight:900}
+.done-list{list-style:none;margin:10px 0 4px;padding:10px 0 0;border-top:1px dashed rgba(14,59,46,.2);
+  text-align:start;max-height:200px;overflow-y:auto}
+.done-list li{display:flex;align-items:baseline;gap:8px;padding:5px 0;font-size:12.5px;font-weight:800;color:var(--ink,#12211C)}
+.done-list .dl-nm{flex:1 1 auto;min-width:0;line-height:1.4}
+.done-list .dl-nm small{display:block;font-size:10.5px;font-weight:700;color:#7A8279;margin-top:1px}
+.done-list .dl-q{flex:none;color:#6B6250;font-weight:800;white-space:nowrap}
+.done-list .dl-t{flex:none;min-width:66px;text-align:end;color:var(--saffron-dark,#A2650A);font-weight:900;white-space:nowrap}
 .sheet-foot{padding:10px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid rgba(23,97,74,.12)}
 .sheet-tot{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:9px;
   font-size:12.5px;font-weight:800;color:#6B6250}
@@ -1090,6 +1098,7 @@ html[dir=ltr] .sheet-panel{left:auto;right:0}
         <div class="ok-ic">✓</div>
         <h4 data-en="Order placed">الطلب اتسجل</h4>
         <p class="ok-no" id="ordNo"></p>
+        <ul class="done-list" id="ordItems" hidden></ul>
         <p id="ordTotal"></p>
         <p id="ordHint"></p>
         <div class="ok-acts">
@@ -1206,8 +1215,12 @@ window.__DWBOOT = function () {
     order.forEach(function (id) {
       var it = cart[id];
       if (!it) return;
+      var unit = BYID[id] ? parseFloat(BYID[id].p || 0) : 0;
+      var priceLine = unit > 0
+        ? '<small class="sl-pr">' + money(unit) + ' ' + window.DWT('ج.م', 'EGP') + ' × ' + it.q + ' = <b>' + money(unit * it.q) + ' ' + window.DWT('ج.م', 'EGP') + '</b></small>'
+        : '<small class="sl-pr">' + window.DWT('السعر بنأكده معاك', 'Price confirmed with you') + '</small>';
       html += '<li data-id="' + id + '">' +
-        '<span class="sl-nm">' + esc(window.DWPN(id, it.n)) + '<small>' + window.DWT('كود: ', 'Code: ') + esc(id) + ((BYID[id] && BYID[id].av === 0) ? ' · ' + window.DWT('غير متوفر حاليًا', 'currently unavailable') : '') + '</small></span>' +
+        '<span class="sl-nm">' + esc(window.DWPN(id, it.n)) + '<small>' + window.DWT('كود: ', 'Code: ') + esc(id) + ((BYID[id] && BYID[id].av === 0) ? ' · ' + window.DWT('غير متوفر حاليًا', 'currently unavailable') : '') + '</small>' + priceLine + '</span>' +
         '<span class="sl-q"><button class="sl-b" type="button" data-q="-1" aria-label="قلل الكمية">−</button><b class="sl-n">' + it.q + '</b><button class="sl-b" type="button" data-q="1" aria-label="زود الكمية">+</button></span>' +
         '<button class="sl-del" type="button" data-del="1" aria-label="' + window.DWT('احذف الصنف من السلة', 'Remove item from cart') + '">' + window.DWT('حذف', 'Remove') + '</button>' +
         '</li>';
@@ -1357,7 +1370,7 @@ window.__DWBOOT = function () {
       if (pr > 0) tot += pr * it.q; else missing++;
     });
     if (!cnt) { ordSumEl.innerHTML = ''; return; }
-    ordSumEl.innerHTML = '<span>' + window.DWT('الإجمالي المتوقع', 'Estimated total') + ' <b>' + money(tot) + ' ' + window.DWT('ج.م', 'EGP') + '</b></span>' +
+    ordSumEl.innerHTML = '<span>' + window.DWT('الإجمالي', 'Total') + ' <b>' + money(tot) + ' ' + window.DWT('ج.م', 'EGP') + '</b></span>' +
       (missing ? '<small>' + window.DWT(missing + ' صنف من غير سعر على الموقع — بنأكده معاك.', missing + ' item(s) have no price on the site — we confirm it with you.') + '</small>' : '');
   }
   function resetDone() {
@@ -1374,6 +1387,16 @@ window.__DWBOOT = function () {
         tt = document.getElementById('ordTotal'),
         hh = document.getElementById('ordHint');
     if (no) no.innerHTML = window.DWT('رقم الطلب: ', 'Order number: ') + '<b>' + esc(res.order_no) + '</b>';
+    var itEl = document.getElementById('ordItems');
+    if (itEl) {
+      var rows = (res.items || []).map(function (x) {
+        return '<li><span class="dl-nm">' + esc(x.name) + '<small>' + window.DWT('كود: ', 'Code: ') + esc(x.code) + '</small></span>' +
+          '<span class="dl-q">' + x.qty + ' × ' + money(x.unit_price) + '</span>' +
+          '<b class="dl-t">' + money(x.line_total) + ' ' + window.DWT('ج.م', 'EGP') + '</b></li>';
+      }).join('');
+      itEl.innerHTML = rows;
+      itEl.hidden = !rows;
+    }
     if (tt) tt.textContent = window.DWT('الإجمالي: ', 'Total: ') + money(res.total) + ' ' + window.DWT('ج.م', 'EGP') + ' — ' + res.items_count + ' ' + window.DWT('صنف', 'items');
     if (hh) hh.textContent = window.DWT('وصلنا الطلب وهنكلمك على الرقم اللي كتبته لتأكيد الأصناف وميعاد التوصيل.', 'We have your order and will call the number you gave us to confirm the items and the delivery time.');
     if (sheet) { sheet.hidden = false; document.body.classList.add('lock'); }
