@@ -6,7 +6,7 @@
   var S = {
     sess: null, cats: [], groups: [], prods: [], settings: {},
     q: '', cat: 'all', tab: 'items', shown: 0, page: 60,
-    edit: null, editingId: null, root: null, orders: [], oloaded: false
+    edit: null, editingId: null, root: null, orders: [], oloaded: false, oErr: null, oMore: false, oBusy: false
   };
 
   function esc(s) {
@@ -314,10 +314,23 @@
       return p(d.getDate()) + '/' + p(d.getMonth() + 1) + ' — ' + p(d.getHours()) + ':' + p(d.getMinutes());
     } catch (e) { return String(s || ''); }
   }
-  function loadOrders() {
-    return api('/rest/v1/orders?select=id,order_no,customer_name,customer_phone,shop_name,note,items_count,total,status,source,created_at,order_items(code,name,unit_price,qty,line_total)&order=created_at.desc&limit=200')
-      .then(function (rows) { S.orders = rows || []; S.oloaded = true; })
-      .catch(function () { S.orders = S.orders || []; S.oloaded = true; });
+  var O_PAGE = 100;
+  function loadOrders(more) {
+    if (S.oBusy) return Promise.resolve();
+    S.oBusy = true;
+    var offset = more ? (S.orders || []).length : 0;
+    return api('/rest/v1/orders?select=id,order_no,customer_name,customer_phone,shop_name,note,items_count,total,status,source,created_at,order_items(code,name,unit_price,qty,line_total)&order=created_at.desc&limit=' + O_PAGE + (offset ? '&offset=' + offset : ''))
+      .then(function (rows) {
+        rows = rows || [];
+        S.orders = more ? (S.orders || []).concat(rows) : rows;
+        S.oMore = rows.length === O_PAGE;
+        S.oErr = null; S.oloaded = true; S.oBusy = false;
+      }, function (e) {
+        // لو التحميل فشل بنقول الحقيقة، مش «مفيش طلبات لسه»
+        S.oBusy = false; S.oloaded = true;
+        if (!more) S.orders = S.orders || [];
+        S.oErr = (e && e.message) ? String(e.message) : 'تعذر تحميل الطلبات';
+      });
   }
   function tabsHTML() {
     var fresh = (S.orders || []).filter(function (o) { return o.status === 'new'; }).length;
@@ -330,8 +343,14 @@
   function ordersHTML() {
     var list = S.orders || [];
     var head = tabsHTML() +
-      '<div class="dw-count">' + (list.length ? list.length + ' طلب — الأحدث الأول' : 'مفيش طلبات لسه') +
+      '<div class="dw-count">' + (S.oErr ? 'مش قادرين نحمّل الطلبات' : (list.length ? list.length + ' طلب — الأحدث الأول' : 'مفيش طلبات لسه')) +
       ' <button class="dw-b" id="dwOrdRefresh" type="button">تحديث</button></div>';
+    if (S.oErr) {
+      return head + '<div class="dw-login"><h2>مش قادرين نحمّل الطلبات</h2>' +
+        '<p>' + esc(S.oErr) + '</p>' +
+        '<p class="dw-hint">الطلبات نفسها مش ضايعة، دي مشكلة في التحميل بس.</p>' +
+        '<button class="dw-btn" id="dwOrdRetry">جرّب تاني</button></div>';
+    }
     if (!list.length) {
       return head + '<div class="dw-login"><h2>مفيش طلبات لسه</h2><p>أول ما عميل يبعت طلب من الموقع، هيظهر هنا باسمه ورقمه والأصناف والإجمالي.</p></div>';
     }
@@ -360,7 +379,8 @@
         (o.status === 'cancelled' ? '<button class="dw-b" data-st="new">رجّعه جديد</button>' : '') +
         '</span></div></div>';
     }).join('');
-    return head + '<div id="dwOrders">' + cards + '</div>';
+    return head + '<div id="dwOrders">' + cards + '</div>' +
+      (S.oMore ? '<button class="dw-b pri" id="dwOrdMore" style="width:100%;height:44px;margin-top:6px" type="button">عرض طلبات أقدم</button>' : '');
   }
   function bindOrders() {
     document.querySelectorAll('#dwAdmin [data-tab]').forEach(function (b) {
@@ -370,6 +390,22 @@
     if (rf) rf.addEventListener('click', function () {
       busy(true);
       loadOrders().then(function () { busy(false); render(); });
+    });
+    var rt = document.getElementById('dwOrdRetry');
+    if (rt) rt.addEventListener('click', function () {
+      busy(true);
+      loadOrders().then(function () { busy(false); render(); });
+    });
+    var mo = document.getElementById('dwOrdMore');
+    if (mo) mo.addEventListener('click', function () {
+      var sc = document.getElementById('dwAdmin');
+      var top = sc ? sc.scrollTop : 0;
+      busy(true);
+      loadOrders(true).then(function () {
+        busy(false); render();
+        var sc2 = document.getElementById('dwAdmin');
+        if (sc2) sc2.scrollTop = top;
+      });
     });
     document.querySelectorAll('#dwOrders .dw-ord').forEach(function (card) {
       var id = Number(card.getAttribute('data-oid'));
