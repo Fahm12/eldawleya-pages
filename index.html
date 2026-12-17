@@ -313,7 +313,7 @@ footer .bsub{font-size:11px;color:#9FB6AB}
 .cb-btn{flex:1;padding:13px 10px;font-size:14px;border-radius:12px;white-space:nowrap}
 .cb-clear{flex:none;background:transparent;border:0;color:#9FB6AB;font-family:inherit;font-size:11px;
   font-weight:700;padding:6px 0;cursor:pointer;text-decoration:underline}
-body.has-cart{padding-bottom:88px}
+
 body.has-cart .toast{bottom:98px}
 
 /* لوحة السلة */
@@ -512,7 +512,7 @@ section{padding:44px 0}
 .cb-info b{font-size:16.5px}
 .cb-btn{font-size:14.5px;padding:14px 12px;border-radius:13px}
 .cb-clear{font-size:11.5px}
-body.has-cart{padding-bottom:92px}
+
 body.has-cart .toast{bottom:102px}
 
 @media (min-width:600px){
@@ -688,7 +688,7 @@ body.in-sec #sec{padding-top:2px}
     border:1px solid rgba(233,163,25,.35);box-shadow:0 26px 60px -28px rgba(0,0,0,.75)}
   .cart-bar .cb-in{max-width:none}
   .cart-bar .cb-btn{flex:1;font-size:15px;padding:14px 16px}
-  body.has-cart{padding-bottom:110px}
+
   body.has-cart .toast{bottom:112px}
 }
 @media (min-width:1400px){
@@ -716,7 +716,7 @@ body.in-sec #sec{padding-top:2px}
 .bf-foot img{opacity:.85}
 @media (min-width:1100px){.bf-mark{height:28px}}
 .item .th svg{width:38px;height:38px;stroke-width:2.9}
-body.has-cart{padding-bottom:150px!important}
+
 </style>
 <!-- معاينة اللينك على واتساب وفيسبوك وتويتر -->
 <link rel="canonical" href="https://eldawleya.com/">
@@ -779,6 +779,18 @@ body.has-cart{padding-bottom:150px!important}
 .langbtn b{font-size:12px}
 .langbtn svg{opacity:.9}
 @media (max-width:700px){.langbtn{padding:5px 9px;font-size:11.5px;margin-inline-start:6px}.langbtn b{font-size:11px}}
+.cartbtn{position:relative;display:inline-flex;align-items:center;gap:6px;margin-inline-start:8px;padding:6px 11px;border-radius:999px;
+  border:1px solid rgba(233,163,25,.4);background:rgba(233,163,25,.1);color:var(--saffron);font-family:inherit;
+  font-size:12px;font-weight:800;cursor:pointer;transition:background .15s,transform .12s,border-color .15s}
+.cartbtn:hover{background:rgba(233,163,25,.22);border-color:rgba(233,163,25,.55)}
+.cartbtn:active{transform:scale(.96)}
+.cartbtn .cartn{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;
+  border-radius:999px;background:var(--saffron);color:#0B2B22;font-size:11px;font-weight:900;line-height:1}
+.cartbtn.on{background:var(--saffron);border-color:var(--saffron);color:#0B2B22}
+.cartbtn.on .cartn{background:#0B2B22;color:var(--saffron)}
+.cartbtn.pulse{animation:cartPulse .55s ease}
+@keyframes cartPulse{0%{transform:scale(1)}35%{transform:scale(1.18)}70%{transform:scale(.96)}100%{transform:scale(1)}}
+@media (max-width:700px){.cartbtn{padding:5px 9px;margin-inline-start:6px}}
 .pmodal-desc{margin:10px 0 0;font-size:14.5px;line-height:1.85;color:var(--body,#4A5A52);max-width:52ch}
 html[dir=ltr] .hero,html[dir=ltr] body .hero{background-position:center}
 @media (min-width:701px){
@@ -838,6 +850,7 @@ html[dir=ltr] .sheet-panel{left:auto;right:0}
   <div class="wrap">
     <div class="bl"><span class="dot"></span> توزيع مواد غذائية · توصيل كفر الشيخ وشحن لباقي محافظات مصر</div>
     <button class="langbtn" id="langBtn" type="button" aria-label="Switch to English" title="English"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18"/></svg><b>EN</b></button>
+    <button class="cartbtn" id="cartBtn" type="button" aria-label="السلة" title="السلة"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l1.5 12.5a2 2 0 0 1-2 2.5H6.5a2 2 0 0 1-2-2.5L6 7z"/><path d="M9 7V5.5a3 3 0 0 1 6 0V7"/></svg><b id="cartN" class="cartn" hidden>0</b></button>
     <nav class="tnav" aria-label="التنقل الرئيسي">
       <a class="hbtn" href="#/" aria-label="الرئيسية" title="الرئيسية"><svg class="hic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 10.6 12 3.2l9 7.4"/><path d="M5.2 9.6V20.8h13.6V9.6"/><path d="M9.6 20.8v-6.1h4.8v6.1"/></svg><span>الرئيسية</span></a>
       <a href="#/products">المنتجات</a>
@@ -1140,13 +1153,6 @@ html[dir=ltr] .sheet-panel{left:auto;right:0}
   </div>
 </footer>
 
-<div class="cart-bar" id="cartBar" hidden>
-  <div class="cb-in">
-    <span class="cb-info"><span class="cb-badge" id="cbCount">0</span><span class="cb-tot" data-en="items in the cart">صنف في السلة</span></span>
-    <button class="btn btn-primary cb-btn" id="cbOpen" type="button">شوف السلة</button>
-  </div>
-</div>
-
 <div class="sheet" id="cartSheet" hidden>
   <div class="sheet-bg" data-close></div>
   <div class="sheet-panel co" role="dialog" aria-modal="true" aria-labelledby="csTitle">
@@ -1244,6 +1250,8 @@ window.__DWBOOT = function () {
       bar = document.getElementById('cartBar'),
       cbCount = document.getElementById('cbCount'),
         cbOpen = document.getElementById('cbOpen'),
+      cartBtn = document.getElementById('cartBtn'),
+      cartN = document.getElementById('cartN'),
       sheet = document.getElementById('cartSheet'),
       csList = document.getElementById('csList'),
       csClear = document.getElementById('csClear'),
@@ -1300,9 +1308,21 @@ window.__DWBOOT = function () {
       if (!cart[id]) return;
       count += cart[id].q;
     });
-    if (bar) bar.hidden = count === 0;
     document.body.classList.toggle('has-cart', count > 0);
     if (cbCount) cbCount.textContent = count;
+    if (cartBtn) {
+      cartBtn.classList.toggle('on', count > 0);
+      if (cartN) {
+        cartN.textContent = count > 99 ? '99+' : count;
+        cartN.hidden = count === 0;
+      }
+      if (count > (cartBtn._n || 0)) {
+        cartBtn.classList.remove('pulse');
+        void cartBtn.offsetWidth;
+        cartBtn.classList.add('pulse');
+      }
+      cartBtn._n = count;
+    }
     syncCards();
     if (sheet && !sheet.hidden) renderSheet();
     save();
@@ -1437,6 +1457,7 @@ window.__DWBOOT = function () {
   });
 
   if (cbOpen) cbOpen.addEventListener('click', openSheet);
+  if (cartBtn) cartBtn.addEventListener('click', function () { openSheet(); });
   if (sheet) {
     sheet.addEventListener('click', function (e) {
       if (e.target.closest('[data-close]')) { closeSheet(); return; }
