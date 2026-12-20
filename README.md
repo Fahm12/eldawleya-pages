@@ -3,7 +3,7 @@
 نسخة من كود موقع **شركة الدولية للتجارة والتوريدات** (eldawleya.com)، منشورة هنا كنسخة عامة تعمل على GitHub Pages.
 
 - الموقع الأصلي: <https://eldawleya.com>
-- النسخة هنا: <https://fahm12.github.io/eldawleya-site/>
+- النسخة هنا: <https://fahm12.github.io/eldawleya-pages/>
 
 ## إيه اللي في الريبو
 
