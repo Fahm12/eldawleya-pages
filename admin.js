@@ -843,6 +843,11 @@
 
   function filtered() {
     var q = norm(S.q);
+    // كود كامل بالظبط = الصنف بتاعه بس، مش كل الأكواد اللي بتبدأ بيه
+    if (q) {
+      var exact = S.prods.filter(function (p) { return norm(p.code) === q || norm(p.system_code || '') === q; });
+      if (exact.length) return exact;
+    }
     return S.prods.filter(function (p) {
       if (!p.active && S.cat === 'all' && !q) { /* still show hidden ones in "all" */ }
       var c = catOf(p);
