@@ -121,7 +121,7 @@
       return Promise.all([
         api('/rest/v1/categories?select=id,section,name,sort&order=sort.asc'),
         api('/rest/v1/groups?select=id,category_id,name,sort&order=sort.asc'),
-        api('/rest/v1/products?select=id,code,name,price,icon,image_path,active,available,sort_order,placements(group_id)&order=code.asc&limit=3000'),
+        api('/rest/v1/products?select=id,code,system_code,name,price,icon,image_path,active,available,sort_order,placements(group_id)&order=code.asc&limit=3000'),
         api('/rest/v1/settings?select=key,value'),
         loadStats(),
         loadOrders()
@@ -848,7 +848,7 @@
       var c = catOf(p);
       if (S.cat !== 'all' && prodCatNames(p).indexOf(S.cat) < 0) return false;
       if (!q) return true;
-      return norm(p.name).indexOf(q) > -1 || norm(p.code).indexOf(q) > -1 || (c && norm(c.cat.name).indexOf(q) > -1);
+      return norm(p.name).indexOf(q) > -1 || norm(p.code).indexOf(q) > -1 || norm(p.system_code || '').indexOf(q) > -1 || (c && norm(c.cat.name).indexOf(q) > -1);
     });
   }
 
@@ -868,7 +868,7 @@
     var slice = list.slice(0, S.shown);
     var rows = slice.map(rowHTML).join('');
     return tabsHTML() +
-      '<div class="dw-search"><input id="dwQ" type="text" placeholder="ابحث بالاسم أو الكود أو القسم" value="' + esc(S.q) + '"></div>' +
+      '<div class="dw-search"><input id="dwQ" type="text" placeholder="ابحث بالاسم أو كود السيستم أو القسم" value="' + esc(S.q) + '"></div>' +
       '<div class="dw-chips" id="dwChips">' + chips + '</div>' +
       '<div class="dw-count">' + list.length + ' صنف' + (S.cat === 'all' ? '' : ' في ' + esc(S.cat)) + '</div>' +
       '<div id="dwList">' + (rows || '<div class="dw-login"><h2>مفيش نتائج</h2><p>جرّب كلمة تانية.</p></div>') + '</div>' +
@@ -889,7 +889,7 @@
       thumbHTML(p) +
       '<div>' +
       '<p class="dw-nm">' + esc(p.name) + '</p>' +
-      '<p class="dw-meta">' + esc(p.code) + ' · ' + esc(catName) + (grpName ? ' · ' + esc(grpName) : '') + (p.active ? '' : ' · مخفي') + (p.available === false ? ' · غير متوفر' : '') + '</p>' +
+      '<p class="dw-meta">' + esc(p.system_code || p.code) + ' · ' + esc(catName) + (grpName ? ' · ' + esc(grpName) : '') + (p.active ? '' : ' · مخفي') + (p.available === false ? ' · غير متوفر' : '') + '</p>' +
       '<div class="dw-price"><input type="number" step="0.01" min="0" value="' + esc(money(p.price)) + '" data-price><span>ج.م</span>' +
       '<button class="dw-b pri" data-save disabled>حفظ السعر</button></div>' +
       '<div class="dw-acts">' +
@@ -1110,7 +1110,8 @@
       '<div class="dw-sheet-h"><h3>' + (isNew ? 'صنف جديد' : 'تعديل الصنف') + '</h3><button class="dw-x" data-x>×</button></div>' +
       '<label for="edName">الاسم</label><input id="edName" type="text" value="' + esc(p ? p.name : '') + '">' +
       '<label for="edPrice">السعر (ج.م)</label><input id="edPrice" type="number" step="0.01" min="0" value="' + esc(p ? money(p.price) : '') + '">' +
-      '<label for="edCode">الكود</label><input id="edCode" type="text" value="' + esc(p ? p.code : nextCode()) + '">' +
+      (p && p.system_code ? '<label>كود السيستم</label><input type="text" value="' + esc(p.system_code) + '" readonly style="background:#F2F6F3;font-weight:700;direction:ltr;text-align:left">' : '') +
+      '<label for="edCode">الكود الداخلي (اسم الصورة)</label><input id="edCode" type="text" value="' + esc(p ? p.code : nextCode()) + '">' +
       '<label for="edCat">القسم</label><select id="edCat">' + catOpts + '</select>' +
       '<label for="edGroup">المجموعة</label><select id="edGroup">' + groupOpts(curCat, curGroup) + '</select>' +
       '<label>الصورة</label><div class="dw-prev" id="edPrev">' + (p && p.image_path ? '<img src="' + esc(p.image_path) + '" alt="">' : 'مفيش صورة') + '</div>' +

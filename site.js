@@ -87,7 +87,7 @@
         (g.placements || []).slice().sort(bySort).forEach(function (pl) {
           var p = pl.products;
           if (!p || p.active === false) return;
-          items.push([p.code, p.name, (p.price == null ? '' : String(p.price)), p.icon || '', p.image_path || '', (p.available === false ? 0 : 1)]);
+          items.push([p.code, p.name, (p.price == null ? '' : String(p.price)), p.icon || '', p.image_path || '', (p.available === false ? 0 : 1), (p.system_code || '')]);
         });
         if (items.length) gs.push([g.name, items]);
       });
@@ -128,7 +128,7 @@
   if (!SB.url || !SB.key) { clearTimeout(guard); start(); return; }
 
   Promise.all([
-    get('categories?select=section,name,icon,sort,groups(name,sort,placements(sort,products(code,name,price,icon,image_path,active,available)))'),
+    get('categories?select=section,name,icon,sort,groups(name,sort,placements(sort,products(code,system_code,name,price,icon,image_path,active,available)))'),
     get('settings?select=key,value')
   ]).then(function (res) {
     clearTimeout(guard);
