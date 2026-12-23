@@ -876,8 +876,17 @@
       '<button class="dw-fab" id="dwAdd">+ صنف جديد</button>';
   }
 
+  // الصور متخزنة بمسار من جذر الموقع، والصفحة دي جوه /admin/ فالمسار لازم يتظبط
+  function imgSrc(u) {
+    u = String(u || '');
+    if (!u) return '';
+    if (/^https?:/i.test(u) || u.charAt(0) === '/') return u;
+    var base = location.pathname.replace(/[^/]*$/, '').replace(/admin\/$/, '');
+    return base + u.replace(/^\/+/, '');
+  }
+
   function thumbHTML(p) {
-    if (p.image_path) return '<div class="dw-th"><img src="' + esc(p.image_path) + '" alt="" loading="lazy"></div>';
+    if (p.image_path) return '<div class="dw-th"><img src="' + esc(imgSrc(p.image_path)) + '" alt="" loading="lazy"></div>';
     return '';
   }
 
@@ -1114,7 +1123,7 @@
       '<label for="edCode">الكود الداخلي (اسم الصورة)</label><input id="edCode" type="text" value="' + esc(p ? p.code : nextCode()) + '">' +
       '<label for="edCat">القسم</label><select id="edCat">' + catOpts + '</select>' +
       '<label for="edGroup">المجموعة</label><select id="edGroup">' + groupOpts(curCat, curGroup) + '</select>' +
-      '<label>الصورة</label><div class="dw-prev" id="edPrev">' + (p && p.image_path ? '<img src="' + esc(p.image_path) + '" alt="">' : 'مفيش صورة') + '</div>' +
+      '<label>الصورة</label><div class="dw-prev" id="edPrev">' + (p && p.image_path ? '<img src="' + esc(imgSrc(p.image_path)) + '" alt="">' : 'مفيش صورة') + '</div>' +
       '<div class="dw-acts"><label class="dw-b" style="display:inline-block">رفع صورة<input id="edFile" type="file" accept="image/*" style="display:none"></label>' +
       (p && p.image_path ? '<button class="dw-b red" id="edRmImg" type="button">شيل الصورة</button>' : '') + '</div>' +
       '<button class="dw-btn" id="edSave">' + (isNew ? 'إضافة الصنف' : 'حفظ التعديلات') + '</button>' +
